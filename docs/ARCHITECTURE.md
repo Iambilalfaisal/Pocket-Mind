@@ -39,3 +39,17 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | 5 | `features/models/models.store.ts` `remove()` | Unloads the model first if it is the loaded one, then deletes the file. |
 
 The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/useModelsStore.ts` wires the real storage and engine. Only one download or load runs at a time; buttons are disabled meanwhile.
+
+## Flow: send a message (Phase 3, UI side to engine)
+
+| Step | File | What happens |
+|---|---|---|
+| 1 | `features/chat/components/Composer.tsx` | Send is enabled only when a model is loaded and the text is not empty. |
+| 2 | `features/chat/chat.store.ts` `send()` | Adds the user message and an empty streaming assistant message; builds `[system prompt (prompts/), history, new message]`. Ignored while a reply is running. |
+| 3 | `core/llm/engineManager.ts` `generate()` | Trims history to the context window, streams tokens with thinking text removed (see the load/generate flow above). |
+| 4 | `features/chat/batchUpdates.ts` | Streamed text reaches the screen at most every 50 ms, always the latest text. |
+| 5 | `features/chat/components/MessageBubble.tsx` | Memoised, so only the streaming bubble re-renders. |
+| 6 | `features/chat/chat.store.ts` | On finish: stores the final text and `GenerationStats` (`core/metrics`) for the stats line; if "Read replies aloud" is on and the user did not press Stop, calls `core/speech`. |
+| 7 | `features/chat/hooks/useStopOnBackground.ts` | Stops generation and speech when the app leaves the foreground. |
+
+Switching between English Coach and General starts a new conversation (different system prompt). The offline badge comes from `features/connectivity`, which is the only code that asks `expo-network` about the connection.

@@ -48,3 +48,9 @@ Versions chosen, surprises, measurements.
 - expo-router lets a route file export `ErrorBoundary({ error, retry })`; the root layout uses it as the app-wide boundary.
 - The home route is a temporary screen with a link to Models until the chat screen lands.
 - Nothing in this change has run on a device: layouts, dark mode, and the real download flow are unverified.
+
+## Phase 3b: chat screen (2026-11-28)
+- `useNetworkState().isInternetReachable` is the same as `isConnected` on iOS, so "offline" means no network connection, not "no route to the internet".
+- The keyboard offset for `KeyboardAvoidingView` is status-bar inset plus 44pt header body; unverified on the iPhone 14 Pro (Dynamic Island) until a device build.
+- Switching chat mode clears the conversation because the system prompt changes; revisit if testers want to keep history.
+- Nothing here has run on a device: streaming smoothness, read-aloud, keyboard behaviour and background stopping are unverified.

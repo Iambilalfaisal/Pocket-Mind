@@ -43,3 +43,8 @@ Versions chosen, surprises, measurements.
 - `expo-speech` `speak()` returns immediately; completion is reported through `onDone`, `onStopped` and `onError`, which `expoSpeechTts.ts` turns into one promise. `stop()` triggers `onStopped` on iOS; unverified on a device.
 - The ESLint wrapper exception also covers `<wrapper>.test.ts`, so a wrapper's own test can mock its library.
 - Voice quality depends on the English voices installed on the phone; unverified on the iPhone 14 Pro.
+
+## Phase 3a: UI foundation and Models screen (2026-11-28)
+- expo-router lets a route file export `ErrorBoundary({ error, retry })`; the root layout uses it as the app-wide boundary.
+- The home route is a temporary screen with a link to Models until the chat screen lands.
+- Nothing in this change has run on a device: layouts, dark mode, and the real download flow are unverified.

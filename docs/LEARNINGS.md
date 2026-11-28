@@ -31,3 +31,10 @@ Versions chosen, surprises, measurements.
 - The legacy API has no backup-exclusion option (searched the types for backup/iCloud).
 - Reading the 4 magic bytes: `readAsStringAsync(uri, { encoding: 'base64', position: 0, length: 4 })` then `atob`. `modelFiles.ts` is the only code that cannot be unit-tested without a device; everything else runs against `fakeModelFiles.ts`.
 - Unverified until a device build: real download speed, background behaviour, and that `getFreeDiskStorageAsync` is accurate on iOS 26.
+
+## Phase 2b: LLM engine (2026-11-28)
+- llama.rn 0.12.9 exposes thinking control as a completion parameter `enable_thinking` (default true) and also via `chat_template_kwargs`. We pass `enable_thinking: false`; with the unsloth Qwen3.5 template that is also the default. **Unverified on a device:** that Qwen3.5 loads with llama.rn 0.12.9 at all, and that the option has the intended effect.
+- `completion()` returns `timings` (`prompt_n`, `prompt_ms`, `predicted_n`, `predicted_ms`); time to first token has to be measured from the first streamed token.
+- `initLlama` accepts `file://` URIs, which is what `core/storage` produces.
+- A stray `</think>` can appear when the template opens the think block inside the prompt, so `stripThinking` also drops text before a closing tag that has no opening tag.
+- `n_gpu_layers: 99` is the brief's value; whether Metal accepts it on the A16 is unverified until a device build.

@@ -15,3 +15,15 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | 5 | `core/storage/downloadTask.ts` | Renames `<file>.part` to `<file>`. On any failure or cancel the `.part` is deleted, so a partial file is never at the final path. |
 
 `isDownloaded()` is true only when the final file exists **and** its size equals `sizeBytes`. `removeStaleDownloads()` (to be called once at startup) deletes `.part` files left by a killed app. Logs use scope `core/storage`.
+
+## Flow: load a model and generate a reply (engine side, Phase 2b; screens come in Phase 3)
+
+| Step | File | What happens |
+|---|---|---|
+| 1 | `core/llm/engineManager.ts` `loadModel()` | Refuses with `LLM_BUSY` if loading or generating. Releases the previous model first (one engine at a time), logs `model load start/end` with the time in ms. |
+| 2 | `core/llm/llamaRnEngine.ts` | The only file that talks to `llama.rn`: `initLlama({ model, n_ctx, n_gpu_layers })`. Any failure becomes `LLM_LOAD_FAILED` with a "try a smaller model" message. |
+| 3 | `core/llm/engineManager.ts` `generate()` | Needs a loaded model (`LLM_NOT_LOADED`), claims the single generation slot (`LLM_BUSY`). |
+| 4 | `core/llm/historyBudget.ts` | Counts tokens per message (via the engine's tokenizer), drops the oldest turns so system prompt + history + `maxTokens` fit `contextSize`. Keeps the system prompt and the newest message, else `LLM_CONTEXT_OVERFLOW`. |
+| 5 | `core/llm/llamaRnEngine.ts` | `completion({ messages, n_predict, enable_thinking: false })`, streaming raw tokens. |
+| 6 | `core/llm/thinkStripper.ts` | Every streamed update and the final text pass through `stripThinking`, so `<think>` text never reaches the UI. |
+| 7 | `core/llm/engineManager.ts` | Logs first token and end (tokens/sec); `stop()` ends generation early and the partial text is returned. |

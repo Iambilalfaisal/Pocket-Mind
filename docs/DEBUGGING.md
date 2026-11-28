@@ -47,6 +47,9 @@ Every line is tagged with a scope that is the folder path of the module that wro
 
 The last 500 entries are kept in memory (`core/logging`, size set in `core/config/appConfig.ts`) and are shown on the **Diagnostics** screen (header link on the chat screen).
 
+### If the app crashed
+Every log line is also appended to `session.log` in the app's documents folder (`core/storage/modelFiles.ts` `createLogFile`, wired in `features/diagnostics/hooks/usePersistentLogs.ts`). At the next launch the previous session's lines are read, shown on the **Diagnostics** screen under "Last lines from the previous session", and included at the end of **Share logs**. The last line before the crash shows how far it got; for downloads the steps are `download preparing` > `download disk checked` > `download start` > `download requested from the OS`. Uncaught JavaScript errors are logged as `uncaught fatal error: ...` with scope `app`. A native crash (the OS kills the app) cannot log its own cause: for those, also check Settings > Privacy & Security > Analytics & Improvements > Analytics Data.
+
 ### Getting logs off the phone
 1. Reproduce the problem without closing the app (the buffer is lost when the app is killed).
 2. Open **Diagnostics**, tap **Share logs**, and send the text to yourself (Messages, Mail, Notes, AirDrop).

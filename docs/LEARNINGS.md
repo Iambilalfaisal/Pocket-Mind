@@ -64,3 +64,7 @@ Versions chosen, surprises, measurements.
 - `mobile-ios` (Release, Xcode 26.6, iOS SDK 26.5 on `macos-latest`) failed compiling `llama.rn` 0.12.9 `RNLlama.mm`: `RCTCxxBridge` is unknown with React Native 0.88 (prebuilt `React-Core`). Fixed by `llama.rn` 0.13.0-rc.12; see DECISIONS.md.
 - With rc.12: lint, typecheck and all 119 tests still pass, and `enable_thinking`, `tokenize`, the Expo plugin options and `jest/mock` are unchanged. The iOS compile itself is unverified until the workflow runs again.
 - Still unverified on a device: that Qwen3.5 loads and generates with this llama.cpp build.
+
+## Crash on Download (2026-11-29)
+- First device test: tapping Download on any of the three models closed the app immediately (release build, llama.rn 0.13.0-rc.12). The in-memory log was lost, so the cause was unknown; session logs are now written to `session.log` so the next crash leaves evidence.
+- `expo-file-system` legacy `writeAsStringAsync` supports `append: true`, which is how the log file grows.

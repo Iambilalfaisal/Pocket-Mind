@@ -21,6 +21,10 @@ Maps each symptom to the folder or file to open.
 | Coach ignores a rule (length, "Small fix:", question) | `prompts/coach.v1.ts`; bump the version when changing wording |
 | `MODELS_UNEXPECTED` | `features/models/models.store.ts`: an error that did not come from core/ (check the log line before it) |
 | White screen / crash on a screen | `app/_layout.tsx` `ErrorBoundary`; the error is also in the log |
+| `CHAT_UNEXPECTED` | `features/chat/chat.store.ts`: an error that did not come from core/ (check the log line before it) |
+| Reply stops when switching apps | By design: `features/chat/hooks/useStopOnBackground.ts` |
+| Chat jank while streaming | `features/chat/batchUpdates.ts` (50 ms batching) and `MessageBubble.tsx` (memo) |
+| Offline badge wrong | `features/connectivity/useOnlineStatus.ts`; on iOS `isInternetReachable` equals `isConnected` |
 | Model shows "not downloaded" although the file is there | `modelStorage.isDownloaded`: size must equal the catalog's `sizeBytes` |
 
 Also covers: reading the logs (below), getting logs off the phone (Diagnostics → Share), and which workflow step fails for which kind of build error.

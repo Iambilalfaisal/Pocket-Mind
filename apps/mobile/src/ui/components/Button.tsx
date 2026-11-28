@@ -10,6 +10,8 @@ type ButtonProps = {
   accessibilityLabel?: string;
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
+  /** For toggle-style buttons, e.g. a mode switch. */
+  selected?: boolean;
 };
 
 export function Button({
@@ -18,6 +20,7 @@ export function Button({
   accessibilityLabel,
   variant = 'primary',
   disabled = false,
+  selected,
 }: ButtonProps) {
   const { colors } = useTheme();
   const palette = {
@@ -30,7 +33,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

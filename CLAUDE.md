@@ -79,7 +79,8 @@ src/
   features/                 What the user sees and does. Every feature has the SAME shape:
     chat/
       components/           ChatScreen.tsx, MessageList.tsx, MessageBubble.tsx, Composer.tsx, StatsBar.tsx
-      hooks/                useChat.ts (send, stop, batched streaming)
+      hooks/                useChatStore.ts (wires the real engine and speech), useStopOnBackground.ts
+      batchUpdates.ts       Latest-value batching for streamed text (~50 ms); send/stop logic lives in chat.store.ts
       chat.store.ts         Zustand state for this feature only
       chat.types.ts
       index.ts              Public API — the only import path for other modules

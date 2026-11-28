@@ -3,6 +3,7 @@
 // prompts (prompts/) or anything the user sees (features/).
 export { engineManager } from './defaultEngineManager';
 export { createEngineManager } from './engineManager';
+export { llamaRnRuntimeInfo } from './llamaRnEngine';
 export type { EngineManager } from './engineManager';
 export type { LLMEngine } from './LLMEngine';
 export type {

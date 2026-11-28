@@ -6,8 +6,16 @@ import type { LogEntry, LogFields, Logger, LogLevel } from './logging.types';
 
 export const logBuffer = new LogBuffer(appConfig.logBufferCapacity);
 
+let sink: ((entry: LogEntry) => void) | null = null;
+
+/** Receives every new entry, e.g. to write it to disk. Pass null to stop. */
+export function setLogSink(next: ((entry: LogEntry) => void) | null): void {
+  sink = next;
+}
+
 function record(entry: LogEntry): void {
   logBuffer.push(entry);
+  sink?.(entry);
   const line = `[${entry.scope}] ${entry.message}${entry.code ? ` (${entry.code})` : ''}`;
   console[entry.level](line, entry.fields ?? '');
 }

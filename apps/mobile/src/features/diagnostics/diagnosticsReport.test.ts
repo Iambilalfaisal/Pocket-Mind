@@ -51,6 +51,16 @@ describe('formatReport', () => {
     expect(report).toContain('Logs (2):');
   });
 
+  it('adds the previous session log at the end when there is one', () => {
+    const report = formatReport(info, [], 'old line 1\nold line 2\n');
+
+    expect(report.endsWith('Previous session log:\nold line 1\nold line 2')).toBe(true);
+  });
+
+  it('leaves out the previous session section when it is empty', () => {
+    expect(formatReport(info, [], '  \n')).not.toContain('Previous session');
+  });
+
   it('says none when no model is selected', () => {
     expect(formatReport({ ...info, selectedModel: null }, [])).toContain('Selected model: none');
   });

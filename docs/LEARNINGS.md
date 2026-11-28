@@ -38,3 +38,8 @@ Versions chosen, surprises, measurements.
 - `initLlama` accepts `file://` URIs, which is what `core/storage` produces.
 - A stray `</think>` can appear when the template opens the think block inside the prompt, so `stripThinking` also drops text before a closing tag that has no opening tag.
 - `n_gpu_layers: 99` is the brief's value; whether Metal accepts it on the A16 is unverified until a device build.
+
+## Phase 2c: speech, prompts, metrics (2026-11-28)
+- `expo-speech` `speak()` returns immediately; completion is reported through `onDone`, `onStopped` and `onError`, which `expoSpeechTts.ts` turns into one promise. `stop()` triggers `onStopped` on iOS; unverified on a device.
+- The ESLint wrapper exception also covers `<wrapper>.test.ts`, so a wrapper's own test can mock its library.
+- Voice quality depends on the English voices installed on the phone; unverified on the iPhone 14 Pro.

@@ -59,3 +59,8 @@ Versions chosen, surprises, measurements.
 - llama.rn exposes only the llama.cpp build (`BuildInfo.number`, `BuildInfo.commit`); its package version is read from `llama.rn/package.json` inside `llamaRnEngine.ts`, the one file allowed to import llama.rn.
 - Build type is `__DEV__`: Debug builds report `development`, Release builds `release`.
 - Unverified on a device: the share sheet, and the monospaced font (`Menlo`) on iOS.
+
+## First iOS build (2026-11-29)
+- `mobile-ios` (Release, Xcode 26.6, iOS SDK 26.5 on `macos-latest`) failed compiling `llama.rn` 0.12.9 `RNLlama.mm`: `RCTCxxBridge` is unknown with React Native 0.88 (prebuilt `React-Core`). Fixed by `llama.rn` 0.13.0-rc.12; see DECISIONS.md.
+- With rc.12: lint, typecheck and all 119 tests still pass, and `enable_thinking`, `tokenize`, the Expo plugin options and `jest/mock` are unchanged. The iOS compile itself is unverified until the workflow runs again.
+- Still unverified on a device: that Qwen3.5 loads and generates with this llama.cpp build.

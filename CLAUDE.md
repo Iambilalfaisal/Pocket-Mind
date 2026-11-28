@@ -61,7 +61,7 @@ Each native dependency change needs a new cloud build and re-sideload. The nativ
 - `initLlama({ model, n_ctx, n_gpu_layers: 99 })`; `context.completion({ messages, n_predict, stop, temperature, ... }, onPartial)` returns text and timings; also `stopCompletion()`, `tokenize()`, `release()`.
 - Jest mock: `jest.mock('llama.rn', () => require('llama.rn/jest/mock'))`.
 - Android supports arm64-v8a and x86_64 only.
-- Pin a stable version. Qwen3.5 needs a recent llama.cpp. If the stable llama.rn cannot load Qwen3.5, report it with options (newer version vs. Qwen2.5 1.5B). **Never switch silently.**
+- Pin an exact version. 0.12.9 (newest stable) does not compile against React Native 0.88, so we use 0.13.0-rc.12 (see docs/DECISIONS.md); go back to a stable 0.13 when it ships. Qwen3.5 needs a recent llama.cpp. If the stable llama.rn cannot load Qwen3.5, report it with options (newer version vs. Qwen2.5 1.5B). **Never switch silently.**
 - Qwen3.5 thinking must be OFF: find the supported option in llama.rn (e.g. `chat_template_kwargs: { enable_thinking: false }` or a reasoning setting) and strip any `<think>...</think>` text defensively.
 - **Never guess APIs** — for any library, read its types/README in `node_modules` before use.
 

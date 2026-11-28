@@ -91,6 +91,8 @@ src/
       LLMEngine.ts          Interface the app depends on
       llamaRnEngine.ts      The ONLY file importing llama.rn
       engineManager.ts      Load/unload lifecycle, one generation at a time, stop on background
+      defaultEngineManager.ts  The app-wide instance wired to llama.rn
+      fakeLLMEngine.ts      Test double for engineManager tests
       historyBudget.ts      Fits chat history into the context window
       thinkStripper.ts      Removes <think> blocks
       llm.types.ts

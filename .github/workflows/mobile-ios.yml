@@ -40,7 +40,6 @@ jobs:
         run: npx expo prebuild --platform ios
       - name: Build with xcodebuild (unsigned)
         run: |
-          set -o pipefail
           xcodebuild \
             -workspace ios/PocketMind.xcworkspace \
             -scheme PocketMind \
@@ -48,7 +47,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee xcodebuild.log
+            build > xcodebuild.log 2>&1
       - name: Package .ipa
         run: |
           mkdir -p Payload
@@ -59,6 +58,18 @@ jobs:
           name: PocketMind-${{ inputs.build_type }}-ipa
           path: apps/mobile/PocketMind-${{ inputs.build_type }}.ipa
           if-no-files-found: error
-      - name: Print xcodebuild log tail
+      - name: Summarise build errors
         if: failure()
-        run: tail -n 200 xcodebuild.log
+        run: |
+          {
+            echo '### xcodebuild errors'
+            echo '```'
+            grep -E 'error:|BUILD FAILED|The following build commands failed' -A3 xcodebuild.log | head -n 80
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload full xcodebuild log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: apps/mobile/xcodebuild.log

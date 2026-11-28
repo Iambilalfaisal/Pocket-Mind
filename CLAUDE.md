@@ -83,7 +83,7 @@ src/
       chat.store.ts         Zustand state for this feature only
       chat.types.ts
       index.ts              Public API — the only import path for other modules
-    models/                 Model list, download progress, select / delete
+    models/                 components/ (ModelsScreen, ModelRow), hooks/ (useModelsStore, useModelsBootstrap), models.store.ts (createModelsStore, takes fakes in tests), modelStatus.ts, formatBytes.ts
     connectivity/           useOnlineStatus.ts (the ONLY file importing expo-network), OfflineBadge.tsx
     diagnostics/            Log viewer, device/build info, share logs
   core/                     How things work underneath. No React, no UI. Every module has an index.ts.

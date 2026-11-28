@@ -27,3 +27,15 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | 5 | `core/llm/llamaRnEngine.ts` | `completion({ messages, n_predict, enable_thinking: false })`, streaming raw tokens. |
 | 6 | `core/llm/thinkStripper.ts` | Every streamed update and the final text pass through `stripThinking`, so `<think>` text never reaches the UI. |
 | 7 | `core/llm/engineManager.ts` | Logs first token and end (tokens/sec); `stop()` ends generation early and the partial text is returned. |
+
+## Flow: choose a model on the Models screen (Phase 3)
+
+| Step | File | What happens |
+|---|---|---|
+| 1 | `app/_layout.tsx` | Calls `useModelsBootstrap()` once: deletes stale `.part` files and checks which catalog models are fully on disk. |
+| 2 | `features/models/components/ModelsScreen.tsx` | Lists `modelCatalog`; each row shows a status from `modelStatus.ts` (not downloaded / downloading / downloaded / loading / ready). |
+| 3 | `features/models/models.store.ts` `download()` | Calls `core/storage` (see the download flow above); progress updates only when the whole percent changes. Errors show as a banner with the error code. |
+| 4 | `features/models/models.store.ts` `select()` | Calls `core/llm` `loadModel` (see the load flow above) and stores `loadedId` and `loadMs`. The chat screen reads these through `features/models`. |
+| 5 | `features/models/models.store.ts` `remove()` | Unloads the model first if it is the loaded one, then deletes the file. |
+
+The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/useModelsStore.ts` wires the real storage and engine. Only one download or load runs at a time; buttons are disabled meanwhile.

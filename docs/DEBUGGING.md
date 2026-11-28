@@ -38,7 +38,7 @@ Also covers: reading the logs (below), getting logs off the phone (Diagnostics â
 | Lint / Typecheck / Test | Code problem (import-boundary rule, type error, failing test) | The step log shows file and line |
 | `npx expo export` | JS bundling failed (bad import, missing asset) | The step log |
 | `expo prebuild` | Invalid `app.config.ts` or a config plugin error | `apps/mobile/app.config.ts` |
-| `xcodebuild` (iOS) | Native compile or pod error. Search the log for `error:` (not `warning:`): the failing target is named in `The following build commands failed`. Example: `RCTCxxBridge` unknown in `llama.rn` = llama.rn too old for this React Native | "Print xcodebuild log tail" step; full `xcodebuild.log` |
+| `xcodebuild` (iOS) | Native compile or pod error. Search the log for `error:` (not `warning:`): the failing target is named in `The following build commands failed`. Example: `RCTCxxBridge` unknown in `llama.rn` = llama.rn too old for this React Native | The run's **Summary** page (errors only), or download the `xcodebuild-log` artifact. Do not open the raw job log in the browser: it is large enough to crash Chrome |
 | Package .ipa | `.app` not at `build/Build/Products/<build_type>-iphoneos/` | Build step output |
 | `gradlew assembleRelease` (Android) | Native compile or Gradle error | The step log |
 

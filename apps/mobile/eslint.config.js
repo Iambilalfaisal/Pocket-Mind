@@ -69,7 +69,8 @@ module.exports = [
   ...wrapperFiles.map(([allowedLibrary, file]) => {
     const layer = layers.find((candidate) => isInLayer(candidate, file));
     return {
-      files: [file],
+      // The wrapper's own test may import the library too, to mock it.
+      files: [file, file.replace(/\.ts$/, '.test.ts')],
       rules: { 'no-restricted-imports': restrictedImports({ allowedLibrary, ...layer }) },
     };
   }),

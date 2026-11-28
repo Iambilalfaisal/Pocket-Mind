@@ -10,7 +10,8 @@ const t = strings.diagnostics;
 
 export function DiagnosticsScreen() {
   const { colors } = useTheme();
-  const { info, entries, error, refresh, clear, share, dismissError } = useDiagnostics();
+  const { info, entries, previousSessionLog, error, refresh, clear, share, dismissError } =
+    useDiagnostics();
   // Newest first, so the latest events are visible without scrolling.
   const lines = [...entries].reverse();
 
@@ -46,6 +47,14 @@ export function DiagnosticsScreen() {
           <Button label={t.refresh} variant="secondary" onPress={refresh} />
           <Button label={t.clear} variant="danger" onPress={clear} />
         </View>
+        {previousSessionLog.trim() !== '' && (
+          <>
+            <Text style={[styles.row, { color: colors.text }]}>{t.previousSession}</Text>
+            <Text style={[styles.log, { color: colors.textMuted }]} selectable>
+              {previousSessionLog.trimEnd().split('\n').slice(-15).join('\n')}
+            </Text>
+          </>
+        )}
         <Text style={[styles.row, { color: colors.textMuted }]}>{t.logCount(entries.length)}</Text>
       </View>
 

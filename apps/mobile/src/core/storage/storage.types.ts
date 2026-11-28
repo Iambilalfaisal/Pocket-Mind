@@ -53,3 +53,11 @@ export type ModelFiles = {
     onBytesWritten: (bytesWritten: number) => void,
   ) => FileDownload;
 };
+
+/** A plain text file that survives the app being killed, used for logs. */
+export type LogFile = {
+  append: (text: string) => Promise<void>;
+  /** Empty string when the file does not exist yet. */
+  read: () => Promise<string>;
+  clear: () => Promise<void>;
+};

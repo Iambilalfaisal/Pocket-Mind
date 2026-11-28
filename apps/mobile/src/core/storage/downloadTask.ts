@@ -34,8 +34,11 @@ export function startModelDownload(
 
   async function run(): Promise<DownloadResult> {
     const startedAt = Date.now();
+    log.info('download preparing', { modelId: model.id });
     await files.ensureModelsDirectory();
-    assertEnoughDiskSpace(await files.freeDiskBytes(), model);
+    const freeBytes = await files.freeDiskBytes();
+    log.info('download disk checked', { modelId: model.id, freeBytes });
+    assertEnoughDiskSpace(freeBytes, model);
     await files.remove(partUri);
     if (cancelRequested) return { status: 'cancelled' };
 
@@ -50,6 +53,7 @@ export function startModelDownload(
       }
     });
     activeCancel = download.cancel;
+    log.info('download requested from the OS', { modelId: model.id });
     if (cancelRequested) await download.cancel();
 
     const outcome = await download.finished;

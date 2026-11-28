@@ -9,10 +9,11 @@ import {
   moveAsync,
   readAsStringAsync,
   readDirectoryAsync,
+  writeAsStringAsync,
 } from 'expo-file-system/legacy';
 
 import { unavailableError } from './storage.errors';
-import type { ModelFiles } from './storage.types';
+import type { LogFile, ModelFiles } from './storage.types';
 
 /**
  * The only file that imports expo-file-system. Kept thin on purpose: all decisions live in
@@ -62,5 +63,17 @@ export function createModelFiles(): ModelFiles {
         cancel: () => resumable.cancelAsync(),
       };
     },
+  };
+}
+
+/** Same wrapper rule as above: this file is also where the log file touches the file system. */
+export function createLogFile(): LogFile {
+  if (!documentDirectory) throw unavailableError();
+  const uri = `${documentDirectory}session.log`;
+
+  return {
+    append: (text) => writeAsStringAsync(uri, text, { append: true }),
+    read: async () => ((await getInfoAsync(uri)).exists ? readAsStringAsync(uri) : ''),
+    clear: () => deleteAsync(uri, { idempotent: true }),
   };
 }

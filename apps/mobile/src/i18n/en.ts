@@ -62,6 +62,7 @@ export const en = {
     shareTitle: 'PocketMind diagnostics',
     shareFailed: 'Could not open the share sheet. Please try again.',
     noLogs: 'No log entries yet.',
+    previousSession: 'Last lines from the previous session (shown if the app closed unexpectedly):',
     logCount: (count: number) => `Latest ${count} log entries, newest first`,
   },
   models: {

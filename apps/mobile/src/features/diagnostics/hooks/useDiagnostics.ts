@@ -10,6 +10,7 @@ import { useModelsStore } from '@/features/models';
 import { strings } from '@/i18n';
 
 import { shareFailedError } from '../diagnostics.errors';
+import { useDiagnosticsStore } from '../diagnostics.store';
 import type { DeviceInfo } from '../diagnostics.types';
 import { formatReport } from '../diagnosticsReport';
 
@@ -23,6 +24,7 @@ const readDeviceInfo = (selectedModel: string | null): DeviceInfo => ({
 
 export function useDiagnostics() {
   const selectedModel = useModelsStore((state) => state.loadedId);
+  const previousSessionLog = useDiagnosticsStore((state) => state.previousSessionLog);
   const [entries, setEntries] = useState<readonly LogEntry[]>(() => logBuffer.entries());
   const [error, setError] = useState<AppError | null>(null);
 
@@ -38,16 +40,21 @@ export function useDiagnostics() {
     try {
       await Share.share({
         title: strings.diagnostics.shareTitle,
-        message: formatReport(readDeviceInfo(selectedModel), logBuffer.entries()),
+        message: formatReport(
+          readDeviceInfo(selectedModel),
+          logBuffer.entries(),
+          previousSessionLog,
+        ),
       });
     } catch (shareError) {
       setError(shareFailedError(shareError));
     }
-  }, [selectedModel]);
+  }, [selectedModel, previousSessionLog]);
 
   return {
     info: readDeviceInfo(selectedModel),
     entries,
+    previousSessionLog,
     error,
     refresh,
     clear,

@@ -14,9 +14,16 @@ export function formatLogEntry(entry: LogEntry): string {
   return `${time} ${entry.level.toUpperCase()} [${entry.scope}] ${entry.message}${code}${fields}`;
 }
 
-/** The text a tester shares: device details first, then the logs oldest to newest. */
-export function formatReport(info: DeviceInfo, entries: readonly LogEntry[]): string {
-  return [
+/**
+ * The text a tester shares: device details, this session's logs oldest to newest, and, if the
+ * app ended abnormally last time, the lines it managed to write before that.
+ */
+export function formatReport(
+  info: DeviceInfo,
+  entries: readonly LogEntry[],
+  previousSession = '',
+): string {
+  const lines = [
     'PocketMind diagnostics',
     `App version: ${info.appVersion}`,
     `Build: ${info.buildType}`,
@@ -26,5 +33,9 @@ export function formatReport(info: DeviceInfo, entries: readonly LogEntry[]): st
     '',
     `Logs (${entries.length}):`,
     ...entries.map(formatLogEntry),
-  ].join('\n');
+  ];
+  if (previousSession.trim() !== '') {
+    lines.push('', 'Previous session log:', previousSession.trimEnd());
+  }
+  return lines.join('\n');
 }

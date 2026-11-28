@@ -1,5 +1,6 @@
 import { AppError } from '@/core/errors';
 import { createLogger } from '@/core/logging';
+import { computeTokensPerSecond } from '@/core/metrics';
 
 import { fitHistoryToBudget } from './historyBudget';
 import type { LLMEngine } from './LLMEngine';
@@ -106,13 +107,12 @@ export function createEngineManager(engine: LLMEngine): EngineManager {
           },
         });
 
-        const tokensPerSecond =
-          generation.generatedMs > 0
-            ? generation.generatedTokens / (generation.generatedMs / 1000)
-            : 0;
         log.info('generation end', {
           generatedTokens: generation.generatedTokens,
-          tokensPerSecond: Math.round(tokensPerSecond * 10) / 10,
+          tokensPerSecond: computeTokensPerSecond(
+            generation.generatedTokens,
+            generation.generatedMs,
+          ),
           replyLength: generation.text.length,
         });
         return { ...generation, text: stripThinking(generation.text), firstTokenMs };

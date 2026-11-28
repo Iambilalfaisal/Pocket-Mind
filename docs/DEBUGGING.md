@@ -17,6 +17,8 @@ Maps each symptom to the folder or file to open.
 | `LLM_BUSY` | `core/llm/engineManager.ts`: a second load/generate started while one was running |
 | `LLM_NOT_LOADED` | `core/llm/engineManager.ts`: generate called before `loadModel` |
 | Reply shows reasoning text | `core/llm/thinkStripper.ts` and the `enable_thinking: false` option in `llamaRnEngine.ts` |
+| `SPEECH_TTS_FAILED` | `core/speech/expoSpeechTts.ts`: the OS reported a speech error; usually no English voice installed (Settings > Accessibility > Spoken Content) |
+| Coach ignores a rule (length, "Small fix:", question) | `prompts/coach.v1.ts`; bump the version when changing wording |
 | Model shows "not downloaded" although the file is there | `modelStorage.isDownloaded`: size must equal the catalog's `sizeBytes` |
 
 Also covers: reading the logs (below), getting logs off the phone (Diagnostics → Share), and which workflow step fails for which kind of build error.

@@ -1,11 +1,25 @@
 import Constants from 'expo-constants';
-import { Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { StyleSheet, Text } from 'react-native';
 
+import { strings } from '@/i18n';
+import { Screen, fontSize, spacing, useTheme } from '@/ui';
+
+// Temporary home screen: replaced by the chat screen in the next change.
 export default function IndexRoute() {
+  const { colors } = useTheme();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-      <Text style={{ fontSize: 24, fontWeight: '600' }}>PocketMind</Text>
-      <Text>Build OK · v{Constants.expoConfig?.version}</Text>
-    </View>
+    <Screen>
+      <Text style={[styles.title, { color: colors.text }]}>{strings.app.name}</Text>
+      <Text style={{ color: colors.textMuted }}>v{Constants.expoConfig?.version}</Text>
+      <Link href="/models" style={[styles.link, { color: colors.primary }]}>
+        {strings.nav.models}
+      </Link>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  title: { fontSize: fontSize.title, fontWeight: '600' },
+  link: { fontSize: fontSize.body, marginTop: spacing.lg },
+});

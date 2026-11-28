@@ -54,3 +54,8 @@ Versions chosen, surprises, measurements.
 - The keyboard offset for `KeyboardAvoidingView` is status-bar inset plus 44pt header body; unverified on the iPhone 14 Pro (Dynamic Island) until a device build.
 - Switching chat mode clears the conversation because the system prompt changes; revisit if testers want to keep history.
 - Nothing here has run on a device: streaming smoothness, read-aloud, keyboard behaviour and background stopping are unverified.
+
+## Phase 3c: diagnostics (2026-11-28)
+- llama.rn exposes only the llama.cpp build (`BuildInfo.number`, `BuildInfo.commit`); its package version is read from `llama.rn/package.json` inside `llamaRnEngine.ts`, the one file allowed to import llama.rn.
+- Build type is `__DEV__`: Debug builds report `development`, Release builds `release`.
+- Unverified on a device: the share sheet, and the monospaced font (`Menlo`) on iOS.

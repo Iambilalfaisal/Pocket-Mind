@@ -53,3 +53,14 @@ The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/
 | 7 | `features/chat/hooks/useStopOnBackground.ts` | Stops generation and speech when the app leaves the foreground. |
 
 Switching between English Coach and General starts a new conversation (different system prompt). The offline badge comes from `features/connectivity`, which is the only code that asks `expo-network` about the connection.
+
+## Flow: get logs off the phone (Phase 3)
+
+| Step | File | What happens |
+|---|---|---|
+| 1 | `core/logging/logger.ts` | Every module logs through `createLogger(scope)`; the last 500 entries stay in memory (`logBuffer`). |
+| 2 | `features/diagnostics/hooks/useDiagnostics.ts` | Reads the buffer, app version (`expo-constants`), build type (`__DEV__`), OS (`Platform`), selected model (models store) and the llama.rn / llama.cpp build (`core/llm` `llamaRnRuntimeInfo`). |
+| 3 | `features/diagnostics/diagnosticsReport.ts` | Formats device details plus one line per log entry, oldest to newest. |
+| 4 | `features/diagnostics/components/DiagnosticsScreen.tsx` | Shows the same data (newest first). **Share logs** opens the iOS share sheet via React Native `Share`; no new native dependency. |
+
+Logs never contain message text, only lengths and counts, so a shared report does not leak conversations. The buffer is lost when the app is killed; share before closing the app.

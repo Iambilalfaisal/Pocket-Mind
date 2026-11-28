@@ -25,6 +25,7 @@ Maps each symptom to the folder or file to open.
 | Reply stops when switching apps | By design: `features/chat/hooks/useStopOnBackground.ts` |
 | Chat jank while streaming | `features/chat/batchUpdates.ts` (50 ms batching) and `MessageBubble.tsx` (memo) |
 | Offline badge wrong | `features/connectivity/useOnlineStatus.ts`; on iOS `isInternetReachable` equals `isConnected` |
+| `DIAGNOSTICS_SHARE_FAILED` | `features/diagnostics/hooks/useDiagnostics.ts`: the iOS share sheet could not open |
 | Model shows "not downloaded" although the file is there | `modelStorage.isDownloaded`: size must equal the catalog's `sizeBytes` |
 
 Also covers: reading the logs (below), getting logs off the phone (Diagnostics → Share), and which workflow step fails for which kind of build error.
@@ -44,7 +45,12 @@ Also covers: reading the logs (below), getting logs off the phone (Diagnostics �
 ## Reading the logs
 Every line is tagged with a scope that is the folder path of the module that wrote it, e.g. `[core/llm] model load start`. Error lines end with the error code in brackets, e.g. `(STORAGE_DISK_FULL)`; the code prefix names the folder (`STORAGE_` → `core/storage/`). Logs never contain message text, only lengths and counts.
 
-The last 500 entries are kept in memory (`core/logging`, size set in `core/config/appConfig.ts`) and will be shown on the Diagnostics screen (Phase 3). Until that screen exists, logs are visible only in the Metro console during development.
+The last 500 entries are kept in memory (`core/logging`, size set in `core/config/appConfig.ts`) and are shown on the **Diagnostics** screen (header link on the chat screen).
+
+### Getting logs off the phone
+1. Reproduce the problem without closing the app (the buffer is lost when the app is killed).
+2. Open **Diagnostics**, tap **Share logs**, and send the text to yourself (Messages, Mail, Notes, AirDrop).
+3. Send it with the exact steps you took. The report starts with app version, build type, OS, selected model and the llama.rn build.
 
 ## Downloads: known behaviour
 - **Backgrounding (iOS):** `expo-file-system` defaults to a *background* session, so a running download keeps going if the app is backgrounded. If the app is killed, the download is lost; the `.part` file is deleted at next launch and the download starts again from zero. A background session also keeps retrying when the connection drops, instead of failing. The Models screen should still tell the user to keep the app open while downloading.

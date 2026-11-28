@@ -1,7 +1,7 @@
 import { Link, Stack } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useModelsBootstrap } from '@/features/models';
 import { strings } from '@/i18n';
@@ -22,13 +22,21 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 function HeaderLinks() {
   const { colors } = useTheme();
   return (
-    <Link
-      href="/models"
-      accessibilityRole="link"
-      style={[styles.headerLink, { color: colors.primary }]}
-    >
-      {strings.nav.models}
-    </Link>
+    <View style={styles.headerLinks}>
+      {[
+        { href: '/models', label: strings.nav.models },
+        { href: '/diagnostics', label: strings.nav.diagnostics },
+      ].map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          accessibilityRole="link"
+          style={[styles.headerLink, { color: colors.primary }]}
+        >
+          {label}
+        </Link>
+      ))}
+    </View>
   );
 }
 
@@ -51,12 +59,14 @@ export default function RootLayout() {
           options={{ title: strings.app.name, headerRight: () => <HeaderLinks /> }}
         />
         <Stack.Screen name="models" options={{ title: strings.nav.models }} />
+        <Stack.Screen name="diagnostics" options={{ title: strings.nav.diagnostics }} />
       </Stack>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  headerLinks: { flexDirection: 'row' },
   headerLink: {
     fontSize: fontSize.body,
     minHeight: minTouchSize,

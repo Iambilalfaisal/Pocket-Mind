@@ -68,3 +68,8 @@ Versions chosen, surprises, measurements.
 ## Crash on Download (2026-11-29)
 - First device test: tapping Download on any of the three models closed the app immediately (release build, llama.rn 0.13.0-rc.12). The in-memory log was lost, so the cause was unknown; session logs are now written to `session.log` so the next crash leaves evidence.
 - `expo-file-system` legacy `writeAsStringAsync` supports `append: true`, which is how the log file grows.
+
+## Crash on Download, diagnosis (2026-11-29)
+- The persisted session log (`session.log`) showed `download preparing` and `download disk checked` (64 GB free) and then nothing, so the crash is in the native download start. This is the first case where the crash-surviving logs paid off.
+- Reading `expo-file-system` iOS source: `downloadResumableStartAsync` defaults to `sessionType: .background` and registers a background session handler. Switched to foreground; unverified until the next device build.
+- The device reports `ios 27.2`; the app has so far only been tested on this OS version.

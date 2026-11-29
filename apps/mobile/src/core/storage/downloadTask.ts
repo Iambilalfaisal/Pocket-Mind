@@ -43,6 +43,8 @@ export function startModelDownload(
     if (cancelRequested) return { status: 'cancelled' };
 
     log.info('download start', { modelId: model.id, sizeBytes: model.sizeBytes });
+    // Lets the line above be handed to the log file before the native call, which can crash.
+    await Promise.resolve();
     let nextLogPercent = LOG_EVERY_PERCENT;
     const download = files.startDownload(model.url, partUri, (bytesWritten) => {
       onProgress({ bytesWritten, totalBytes: model.sizeBytes });

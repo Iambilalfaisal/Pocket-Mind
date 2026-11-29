@@ -3,6 +3,7 @@ import {
   deleteAsync,
   documentDirectory,
   EncodingType,
+  FileSystemSessionType,
   getFreeDiskStorageAsync,
   getInfoAsync,
   makeDirectoryAsync,
@@ -51,8 +52,13 @@ export function createModelFiles(): ModelFiles {
       ),
 
     startDownload: (url, toUri, onBytesWritten) => {
-      const resumable = createDownloadResumable(url, toUri, {}, ({ totalBytesWritten }) =>
-        onBytesWritten(totalBytesWritten),
+      // A foreground session: the default background session crashed the app on the first
+      // device test. The cost is that a download ends if the app is backgrounded.
+      const resumable = createDownloadResumable(
+        url,
+        toUri,
+        { sessionType: FileSystemSessionType.FOREGROUND },
+        ({ totalBytesWritten }) => onBytesWritten(totalBytesWritten),
       );
       return {
         finished: resumable

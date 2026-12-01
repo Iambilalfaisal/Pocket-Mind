@@ -73,3 +73,9 @@ Versions chosen, surprises, measurements.
 - The persisted session log (`session.log`) showed `download preparing` and `download disk checked` (64 GB free) and then nothing, so the crash is in the native download start. This is the first case where the crash-surviving logs paid off.
 - Reading `expo-file-system` iOS source: `downloadResumableStartAsync` defaults to `sessionType: .background` and registers a background session handler. Switched to foreground; unverified until the next device build.
 - The device reports `ios 27.2`; the app has so far only been tested on this OS version.
+
+## First successful device run (2026-11-29)
+- iPhone 14 Pro, iOS 27.2, sideloaded Release build: Qwen3.5 2B (Q4_K_M) downloaded, loaded with llama.rn 0.13.0-rc.12, coached English, read replies aloud and kept working in Airplane Mode. A long conversation stayed responsive. This answers the open question from Phase 2b: Qwen3.5 loads on a 6 GB iPhone with `n_ctx` 2048 and `n_gpu_layers` 99.
+- Two things had to change to get there: llama.rn 0.12.9 to 0.13.0-rc.12 (iOS build), and the download session from background to foreground (crash on Download).
+- Lesson: the crash-surviving session log found the crash location in one device round trip; build it before the first device test next time.
+- Open: resume or background downloads (a screen lock currently ends a download), remembering the selected model, Android and Llama 3.2 3B untested, tokens/s not yet recorded.

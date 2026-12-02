@@ -21,16 +21,23 @@ export type ModelStorage = {
     onProgress: (progress: DownloadProgress) => void,
   ) => Promise<DownloadResult>;
   cancelDownload: () => Promise<void>;
+  /** Stops the running download but keeps its progress, e.g. when the app is backgrounded. */
+  pauseDownload: () => Promise<void>;
+  /** Continues a paused download; does nothing when none is paused. */
+  resumeDownload: () => void;
   delete: (model: StoredModel) => Promise<void>;
   /** Removes `.part` files left by a download that was interrupted. Call once at startup. */
   removeStaleDownloads: () => Promise<void>;
 };
 
-export type FileDownloadOutcome = { kind: 'completed'; httpStatus: number } | { kind: 'cancelled' };
+export type FileDownloadOutcome =
+  { kind: 'completed'; httpStatus: number } | { kind: 'cancelled' } | { kind: 'paused' };
 
 export type FileDownload = {
   finished: Promise<FileDownloadOutcome>;
   cancel: () => Promise<void>;
+  /** Ends this attempt (`finished` becomes `paused`); returns what is needed to continue it, or null. */
+  pause: () => Promise<string | null>;
 };
 
 /** The seam over the file system and network; modelFiles.ts is the real implementation. */
@@ -47,10 +54,12 @@ export type ModelFiles = {
   move: (fromUri: string, toUri: string) => Promise<void>;
   /** First `byteCount` bytes as a latin1 string. */
   readHeader: (uri: string, byteCount: number) => Promise<string>;
+  /** With `resumeData` from `FileDownload.pause`, continues where that attempt stopped. */
   startDownload: (
     url: string,
     toUri: string,
     onBytesWritten: (bytesWritten: number) => void,
+    resumeData?: string,
   ) => FileDownload;
 };
 

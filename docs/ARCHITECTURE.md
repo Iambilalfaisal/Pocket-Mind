@@ -13,6 +13,7 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | 3 | `core/storage/modelFiles.ts` | The only file that talks to `expo-file-system`: downloads `url` to `<file>.part`, reporting bytes written. |
 | 4 | `core/storage/downloadTask.ts` | Checks HTTP 200 and size equal to the catalog (`STORAGE_DOWNLOAD_FAILED`, `STORAGE_SIZE_MISMATCH`), and that the first 4 bytes are `GGUF` (`STORAGE_INVALID_FILE`). |
 | 5 | `core/storage/downloadTask.ts` | Renames `<file>.part` to `<file>`. On any failure or cancel the `.part` is deleted, so a partial file is never at the final path. |
+| 6 | `features/models/hooks/usePauseDownloadInBackground.ts` | When the app leaves the foreground (screen lock, app switch) calls `modelStorage.pauseDownload()`; `downloadTask.ts` asks `modelFiles.ts` to pause, which returns the OS resume data. When the app is active again `resumeDownload()` starts the transfer from that data. No resume data means it restarts from zero. |
 
 `isDownloaded()` is true only when the final file exists **and** its size equals `sizeBytes`. `removeStaleDownloads()` (to be called once at startup) deletes `.part` files left by a killed app. Logs use scope `core/storage`.
 

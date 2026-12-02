@@ -84,3 +84,8 @@ Versions chosen, surprises, measurements.
 - No new native dependency: two small JSON files (`selected-model.json`, `chat.json`) in the app's document directory, written through `expo-file-system` in `modelFiles.ts` and wrapped by `core/storage/savedState.ts` (corrupt or outdated files start fresh; writes are serialised).
 - The remembered model loads automatically at launch, so startup now takes the model load time (about the "load" figure on the stats line) and uses the model's memory straight away. Unverified on a device until the next cloud build.
 - Privacy: the saved chat is plain text in the app's document directory, which iOS can include in an iCloud backup (same open issue as the model files). Fine for the POC; revisit before a school pilot.
+
+## Pausing downloads in the background (feat/download-resume)
+- Read the expo-file-system iOS source: a paused foreground download (`cancelByProducingResumeData`) resolves the first `downloadAsync()` with no result, and `createDownloadResumable(..., resumeData)` continues it through an HTTP range request. Progress then counts from the earlier bytes, so the bar does not jump back.
+- Chosen: pause on any non-active app state, resume on active, all in memory. Resume data is not saved across an app restart (a killed app still restarts a download from zero), and there is still no real background session (it crashed; see the earlier section).
+- Unverified until a device build: whether iOS lets the pause finish before suspending, and whether Hugging Face honours the range request. The expected device result is a progress bar that continues after a screen lock; the fallback is the old behaviour (a failed download, start again).

@@ -133,4 +133,92 @@ describe('startModelDownload', () => {
 
     expect(fileNames(t.files)).toEqual([finalName]);
   });
+
+  describe('pause and resume', () => {
+    const tick = () => new Promise<void>((resolve) => setImmediate(() => resolve()));
+
+    it('continues from the resume data after a pause and completes', async () => {
+      const t = setup();
+      t.scriptNextDownload({ size: 1, hang: true, resumeData: 'saved-bytes' });
+      t.scriptNextDownload({ size: 1000 });
+      const task = t.start();
+      await tick();
+
+      await task.pause();
+      task.resume();
+
+      await expect(task.done).resolves.toMatchObject({ status: 'completed' });
+      expect(t.startedWithResumeData).toEqual([undefined, 'saved-bytes']);
+    });
+
+    it('waits while paused and does not start again until resumed', async () => {
+      const t = setup();
+      t.scriptNextDownload({ size: 1, hang: true });
+      t.scriptNextDownload({ size: 1000 });
+      const task = t.start();
+      await tick();
+
+      await task.pause();
+      await tick();
+      expect(t.startedWithResumeData).toHaveLength(1);
+
+      task.resume();
+      await task.done;
+      expect(t.startedWithResumeData).toHaveLength(2);
+    });
+
+    it('starts over from zero when the OS gave no resume data', async () => {
+      const t = setup();
+      t.scriptNextDownload({ size: 1, hang: true, resumeData: null });
+      t.scriptNextDownload({ size: 1000 });
+      const task = t.start();
+      await tick();
+
+      await task.pause();
+      task.resume();
+
+      await expect(task.done).resolves.toMatchObject({ status: 'completed' });
+      expect(t.startedWithResumeData).toEqual([undefined, undefined]);
+      expect(fileNames(t.files)).toEqual([finalName]);
+    });
+
+    it('continues when resume is called before the pause has finished', async () => {
+      const t = setup();
+      t.scriptNextDownload({ size: 1, hang: true });
+      t.scriptNextDownload({ size: 1000 });
+      const task = t.start();
+      await tick();
+
+      const pausing = task.pause();
+      task.resume();
+      await pausing;
+
+      await expect(task.done).resolves.toMatchObject({ status: 'completed' });
+    });
+
+    it('can be cancelled while paused', async () => {
+      const t = setup();
+      t.scriptNextDownload({ size: 1, hang: true });
+      const task = t.start();
+      await tick();
+      await task.pause();
+
+      await task.cancel();
+
+      await expect(task.done).resolves.toEqual({ status: 'cancelled' });
+      expect(t.files.size).toBe(0);
+    });
+
+    it('ignores pause and resume when nothing is running', async () => {
+      const t = setup();
+      t.scriptNextDownload({ size: 1000 });
+      const task = t.start();
+      await task.done;
+
+      await task.pause();
+      task.resume();
+
+      expect(t.startedWithResumeData).toEqual([undefined]);
+    });
+  });
 });

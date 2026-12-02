@@ -10,12 +10,16 @@ export type DownloadScript = {
   progress?: number[];
   failWith?: Error;
   hang?: boolean;
+  /** What pausing this download hands back; null means the OS gave no resume data. */
+  resumeData?: string | null;
 };
 
 /** In-memory ModelFiles for tests of downloadTask and modelStorage. */
 export function createFakeModelFiles(freeBytes = Number.MAX_SAFE_INTEGER) {
   const files = new Map<string, StoredFile>();
   let script: DownloadScript = { size: 0 };
+  const queuedScripts: DownloadScript[] = [];
+  const startedWithResumeData: (string | undefined)[] = [];
   const modelsDirectory = 'file:///models/';
 
   const modelFiles: ModelFiles = {
@@ -35,14 +39,18 @@ export function createFakeModelFiles(freeBytes = Number.MAX_SAFE_INTEGER) {
       files.set(toUri, file);
     },
     readHeader: async (uri, byteCount) => (files.get(uri)?.header ?? '').slice(0, byteCount),
-    startDownload: (_url, toUri, onBytesWritten) => {
-      const current = script;
+    startDownload: (_url, toUri, onBytesWritten, resumeData) => {
+      startedWithResumeData.push(resumeData);
+      const current = queuedScripts.shift() ?? script;
+      script = current;
       let cancel = () => {};
-      const cancelled = new Promise<FileDownloadOutcome>((resolve) => {
+      let end = (_outcome: FileDownloadOutcome) => {};
+      const ended = new Promise<FileDownloadOutcome>((resolve) => {
+        end = resolve;
         cancel = () => resolve({ kind: 'cancelled' });
       });
       const finished = current.hang
-        ? cancelled
+        ? ended
         : (async (): Promise<FileDownloadOutcome> => {
             current.progress?.forEach(onBytesWritten);
             if (current.failWith) throw current.failWith;
@@ -55,6 +63,10 @@ export function createFakeModelFiles(freeBytes = Number.MAX_SAFE_INTEGER) {
           if (current.hang) files.set(toUri, { size: 1, header: '' });
           cancel();
         },
+        pause: async () => {
+          end({ kind: 'paused' });
+          return current.resumeData === undefined ? 'resume-data' : current.resumeData;
+        },
       };
     },
   };
@@ -63,9 +75,12 @@ export function createFakeModelFiles(freeBytes = Number.MAX_SAFE_INTEGER) {
     modelFiles,
     files,
     modelsDirectory,
+    /** Each call scripts one more download, in order; the last script repeats. */
     scriptNextDownload: (next: DownloadScript) => {
-      script = next;
+      queuedScripts.push(next);
     },
+    /** The `resumeData` each startDownload call received, in order. */
+    startedWithResumeData,
     putFile: (name: string, size: number, header = 'GGUF') =>
       files.set(`${modelsDirectory}${name}`, { size, header }),
   };

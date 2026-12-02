@@ -35,6 +35,12 @@ export function createModelStorage(files: ModelFiles): ModelStorage {
       await activeDownload?.cancel();
     },
 
+    pauseDownload: async () => {
+      await activeDownload?.pause();
+    },
+
+    resumeDownload: () => activeDownload?.resume(),
+
     delete: async (model) => {
       await files.remove(getModelUri(model));
       await files.remove(`${files.modelsDirectory}${partFileName(model)}`);

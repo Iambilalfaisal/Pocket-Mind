@@ -9,6 +9,7 @@ import type { ChatMode } from '@/prompts';
 import { Button, ErrorBanner, Screen, fontSize, spacing, useTheme } from '@/ui';
 
 import { useChatStore } from '../hooks/useChatStore';
+import { useRestoreChat } from '../hooks/useRestoreChat';
 import { useStopOnBackground } from '../hooks/useStopOnBackground';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
@@ -28,6 +29,7 @@ export function ChatScreen() {
   const insets = useSafeAreaInsets();
   const chat = useChatStore();
   const hasModel = useModelsStore((state) => state.loadedId !== null);
+  useRestoreChat();
   useStopOnBackground();
 
   return (

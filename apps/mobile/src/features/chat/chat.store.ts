@@ -5,11 +5,12 @@ import type { ChatMessage, EngineManager } from '@/core/llm';
 import { createLogger } from '@/core/logging';
 import { buildGenerationStats } from '@/core/metrics';
 import type { TextToSpeech } from '@/core/speech';
+import type { SavedState } from '@/core/storage';
 import type { ChatMode } from '@/prompts';
 
 import { createBatcher } from './batchUpdates';
 import { unexpectedError } from './chat.errors';
-import type { ChatItem, ChatState } from './chat.types';
+import type { ChatItem, ChatState, SavedChat } from './chat.types';
 
 const log = createLogger('features/chat');
 
@@ -24,6 +25,8 @@ export type ChatDependencies = {
   getSystemPrompt: (mode: ChatMode) => string;
   /** The model currently loaded on the Models screen, or null. */
   getLoadedModel: () => { id: string; loadMs: number } | null;
+  /** The conversation and settings, kept so a restart does not lose them. */
+  saved: SavedState<SavedChat>;
 };
 
 const asAppError = (error: unknown): AppError =>
@@ -34,6 +37,7 @@ export function createChatStore({
   tts,
   getSystemPrompt,
   getLoadedModel,
+  saved,
 }: ChatDependencies) {
   let nextId = 0;
   const newId = () => `message-${(nextId += 1)}`;
@@ -56,6 +60,18 @@ export function createChatStore({
       });
     };
 
+    /** Saving is a convenience: a failure is already logged, so it is not shown. */
+    const persist = () => {
+      const { mode, readAloud, messages } = get();
+      saved
+        .save({
+          mode,
+          readAloud,
+          messages: messages.map(({ role, text }) => ({ role, text })),
+        })
+        .catch(() => {});
+    };
+
     const stop = async () => {
       stopRequested = true;
       await tts.stop();
@@ -73,11 +89,27 @@ export function createChatStore({
       setMode: (mode) => {
         if (get().isGenerating || mode === get().mode) return;
         set({ mode, messages: [], stats: null, error: null });
+        persist();
       },
 
       setReadAloud: (enabled) => {
         set({ readAloud: enabled });
         if (!enabled) void tts.stop();
+        persist();
+      },
+
+      restore: async () => {
+        const chat = await saved.load();
+        if (!chat || get().messages.length > 0 || get().isGenerating) return;
+        set({
+          mode: chat.mode,
+          readAloud: chat.readAloud,
+          messages: chat.messages.map((message, index) => ({
+            ...message,
+            id: `restored-${index}`,
+            streaming: false,
+          })),
+        });
       },
 
       send: async (text) => {
@@ -144,6 +176,7 @@ export function createChatStore({
           set({ error: appError });
         } finally {
           set({ isGenerating: false });
+          persist();
         }
       },
 
@@ -152,6 +185,7 @@ export function createChatStore({
       clear: async () => {
         await stop();
         set({ messages: [], stats: null, error: null });
+        persist();
       },
 
       dismissError: () => set({ error: null }),

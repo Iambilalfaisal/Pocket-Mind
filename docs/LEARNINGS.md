@@ -79,3 +79,8 @@ Versions chosen, surprises, measurements.
 - Two things had to change to get there: llama.rn 0.12.9 to 0.13.0-rc.12 (iOS build), and the download session from background to foreground (crash on Download).
 - Lesson: the crash-surviving session log found the crash location in one device round trip; build it before the first device test next time.
 - Open: resume or background downloads (a screen lock currently ends a download), remembering the selected model, Android and Llama 3.2 3B untested, tokens/s not yet recorded.
+
+## Remembering the model and the chat (feat/remember-selection)
+- No new native dependency: two small JSON files (`selected-model.json`, `chat.json`) in the app's document directory, written through `expo-file-system` in `modelFiles.ts` and wrapped by `core/storage/savedState.ts` (corrupt or outdated files start fresh; writes are serialised).
+- The remembered model loads automatically at launch, so startup now takes the model load time (about the "load" figure on the stats line) and uses the model's memory straight away. Unverified on a device until the next cloud build.
+- Privacy: the saved chat is plain text in the app's document directory, which iOS can include in an iCloud backup (same open issue as the model files). Fine for the POC; revisit before a school pilot.

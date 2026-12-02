@@ -1,6 +1,6 @@
 import { engineManager } from '@/core/llm';
 import { modelCatalog } from '@/core/models';
-import { modelStorage } from '@/core/storage';
+import { modelStorage, selectedModelState } from '@/core/storage';
 
 import { createModelsStore } from '../models.store';
 
@@ -9,4 +9,5 @@ export const useModelsStore = createModelsStore({
   storage: modelStorage,
   engine: engineManager,
   catalog: modelCatalog,
+  selectedModel: selectedModelState,
 });

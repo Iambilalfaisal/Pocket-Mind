@@ -61,3 +61,19 @@ export type LogFile = {
   read: () => Promise<string>;
   clear: () => Promise<void>;
 };
+
+/** A small text file used to keep app state between launches. */
+export type StateFile = {
+  /** Empty string when the file does not exist yet. */
+  read: () => Promise<string>;
+  /** Replaces the whole file. */
+  write: (text: string) => Promise<void>;
+};
+
+/** One value that survives the app being closed. Save rejects with STORAGE_STATE_SAVE_FAILED. */
+export type SavedState<T> = {
+  /** Null when nothing was saved or the saved data is not usable. */
+  load: () => Promise<T | null>;
+  save: (value: T) => Promise<void>;
+  clear: () => Promise<void>;
+};

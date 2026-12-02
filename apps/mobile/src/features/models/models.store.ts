@@ -4,7 +4,7 @@ import { AppError } from '@/core/errors';
 import type { EngineManager } from '@/core/llm';
 import { createLogger } from '@/core/logging';
 import type { ModelCatalogEntry } from '@/core/models';
-import type { ModelStorage } from '@/core/storage';
+import type { ModelStorage, SavedState } from '@/core/storage';
 
 import { unexpectedError } from './models.errors';
 import type { ModelsState } from './models.types';
@@ -23,12 +23,14 @@ export type ModelsDependencies = {
   >;
   engine: Pick<EngineManager, 'loadModel' | 'unload'>;
   catalog: readonly ModelCatalogEntry[];
+  /** Id of the model the user last chose; it loads again at the next launch. */
+  selectedModel: SavedState<string>;
 };
 
 const asAppError = (error: unknown): AppError =>
   error instanceof AppError ? error : unexpectedError(error);
 
-export function createModelsStore({ storage, engine, catalog }: ModelsDependencies) {
+export function createModelsStore({ storage, engine, catalog, selectedModel }: ModelsDependencies) {
   return create<ModelsState>()((set, get) => {
     const isBusy = () => get().downloadingId !== null || get().loadingId !== null;
 
@@ -37,6 +39,9 @@ export function createModelsStore({ storage, engine, catalog }: ModelsDependenci
       log.error('models action failed', appError);
       set({ error: appError });
     };
+
+    /** Remembering the choice is a convenience: a failure is already logged, so it is not shown. */
+    const remember = (save: Promise<void>) => save.catch(() => {});
 
     return {
       initialized: false,
@@ -55,6 +60,9 @@ export function createModelsStore({ storage, engine, catalog }: ModelsDependenci
           await storage.removeStaleDownloads();
           const flags = await Promise.all(catalog.map((model) => storage.isDownloaded(model)));
           set({ downloaded: Object.fromEntries(catalog.map((model, i) => [model.id, flags[i]])) });
+          const savedId = await selectedModel.load();
+          const saved = catalog.find((model) => model.id === savedId);
+          if (saved && get().downloaded[saved.id]) await get().select(saved);
         } catch (error) {
           fail(error);
         }
@@ -93,6 +101,7 @@ export function createModelsStore({ storage, engine, catalog }: ModelsDependenci
           if (get().loadedId === model.id) {
             await engine.unload();
             set({ loadedId: null, loadMs: null });
+            await remember(selectedModel.clear());
           }
           await storage.delete(model);
           set((state) => ({ downloaded: { ...state.downloaded, [model.id]: false } }));
@@ -111,6 +120,7 @@ export function createModelsStore({ storage, engine, catalog }: ModelsDependenci
             contextSize: model.contextDefault,
           });
           set({ loadedId: model.id, loadMs });
+          await remember(selectedModel.save(model.id));
         } catch (error) {
           set({ loadedId: null, loadMs: null });
           fail(error);

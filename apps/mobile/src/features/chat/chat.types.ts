@@ -10,6 +10,13 @@ export type ChatItem = {
   streaming: boolean;
 };
 
+/** What is kept between app launches. Streaming flags and ids are rebuilt when it is loaded. */
+export type SavedChat = {
+  mode: ChatMode;
+  readAloud: boolean;
+  messages: { role: 'user' | 'assistant'; text: string }[];
+};
+
 export type ChatState = {
   mode: ChatMode;
   readAloud: boolean;
@@ -21,6 +28,8 @@ export type ChatState = {
   /** Switching mode starts a new conversation, because the system prompt changes. */
   setMode: (mode: ChatMode) => void;
   setReadAloud: (enabled: boolean) => void;
+  /** Brings back the conversation from the last launch; does nothing once a chat has started. */
+  restore: () => Promise<void>;
   send: (text: string) => Promise<void>;
   /** Ends the current reply early (and any speech); the partial reply is kept. */
   stop: () => Promise<void>;

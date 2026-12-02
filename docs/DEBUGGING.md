@@ -10,6 +10,8 @@ Maps each symptom to the folder or file to open.
 | `STORAGE_SIZE_MISMATCH` | `core/storage/downloadTask.ts`: file size differs from `sizeBytes` in `core/models/catalog.ts` (upstream changed, or download cut short) |
 | `STORAGE_INVALID_FILE` | `core/storage/downloadTask.ts`: size matched but the file is not GGUF (e.g. an HTML error page) |
 | `STORAGE_DOWNLOAD_IN_PROGRESS` | `core/storage/modelStorage.ts`: a second download was started |
+| `STORAGE_STATE_SAVE_FAILED` | `core/storage/savedState.ts`: the chat or the selected model could not be written (`chat.json`, `selected-model.json`). Only logged, never shown; the app keeps working but forgets it on restart |
+| Chat or selected model not remembered / starts empty | `chat.json` or `selected-model.json` was missing or unreadable (log line `saved state ... ignoring it`); format checks are in `features/chat/savedChat.ts` |
 | `STORAGE_UNAVAILABLE` | `core/storage/modelFiles.ts`: no document directory (unsupported platform) |
 | `LLM_LOAD_FAILED` | `core/llm/llamaRnEngine.ts` `load`; the cause is in the log. Usually memory: try a smaller model or a smaller `contextSize` (`core/config/appConfig.ts`) |
 | `LLM_GENERATION_FAILED` | `core/llm/engineManager.ts` `generate`; the underlying error is the `cause` |

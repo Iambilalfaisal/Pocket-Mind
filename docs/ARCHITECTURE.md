@@ -35,8 +35,9 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | 1 | `app/_layout.tsx` | Calls `useModelsBootstrap()` once: deletes stale `.part` files and checks which catalog models are fully on disk. |
 | 2 | `features/models/components/ModelsScreen.tsx` | Lists `modelCatalog`; each row shows a status from `modelStatus.ts` (not downloaded / downloading / downloaded / loading / ready). |
 | 3 | `features/models/models.store.ts` `download()` | Calls `core/storage` (see the download flow above); progress updates only when the whole percent changes. Errors show as a banner with the error code. |
-| 4 | `features/models/models.store.ts` `select()` | Calls `core/llm` `loadModel` (see the load flow above) and stores `loadedId` and `loadMs`. The chat screen reads these through `features/models`. |
-| 5 | `features/models/models.store.ts` `remove()` | Unloads the model first if it is the loaded one, then deletes the file. |
+| 4 | `features/models/models.store.ts` `select()` | Calls `core/llm` `loadModel` (see the load flow above) and stores `loadedId` and `loadMs`. The chat screen reads these through `features/models`. The chosen id is saved to `selected-model.json`. |
+| 5 | `features/models/models.store.ts` `remove()` | Unloads the model first if it is the loaded one, then deletes the file (and forgets the saved choice). |
+| 6 | `features/models/models.store.ts` `initialize()` | At launch, after checking the disk, loads the model saved in `selected-model.json` if it is still in the catalog and fully downloaded. |
 
 The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/useModelsStore.ts` wires the real storage and engine. Only one download or load runs at a time; buttons are disabled meanwhile.
 
@@ -51,6 +52,7 @@ The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/
 | 5 | `features/chat/components/MessageBubble.tsx` | Memoised, so only the streaming bubble re-renders. |
 | 6 | `features/chat/chat.store.ts` | On finish: stores the final text and `GenerationStats` (`core/metrics`) for the stats line; if "Read replies aloud" is on and the user did not press Stop, calls `core/speech`. |
 | 7 | `features/chat/hooks/useStopOnBackground.ts` | Stops generation and speech when the app leaves the foreground. |
+| 8 | `features/chat/chat.store.ts` `persist()` | After every finished turn, mode or read-aloud change and clear, saves the conversation to `chat.json` through `core/storage/savedState.ts`. `restore()` (called by `hooks/useRestoreChat.ts`) loads it when the chat screen first opens; `savedChat.ts` rejects anything malformed. |
 
 Switching between English Coach and General starts a new conversation (different system prompt). The offline badge comes from `features/connectivity`, which is the only code that asks `expo-network` about the connection.
 

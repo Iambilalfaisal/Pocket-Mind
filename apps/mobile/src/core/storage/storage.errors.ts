@@ -48,3 +48,12 @@ export function unavailableError(): AppError {
     userMessage: 'This device cannot store models.',
   });
 }
+
+export function stateSaveFailedError(name: string, cause: unknown): AppError {
+  return new AppError({
+    code: 'STORAGE_STATE_SAVE_FAILED',
+    message: `Could not save "${name}" to the phone`,
+    userMessage: 'Could not save your settings on this phone.',
+    cause,
+  });
+}

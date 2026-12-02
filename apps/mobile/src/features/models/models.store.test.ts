@@ -1,4 +1,5 @@
 import { AppError } from '@/core/errors';
+import type { SavedState } from '@/core/storage';
 import type { ModelCatalogEntry } from '@/core/models';
 
 import { createModelsStore } from './models.store';
@@ -19,14 +20,31 @@ const model = (id: string): ModelCatalogEntry => ({
 const a = model('a');
 const b = model('b');
 
+function createFakeSelected(initial: string | null = null) {
+  let value = initial;
+  const selected: SavedState<string> = {
+    load: async () => value,
+    save: async (next) => {
+      value = next;
+    },
+    clear: async () => {
+      value = null;
+    },
+  };
+  return { selected, value: () => value };
+}
+
 function setup(
   overrides: Partial<ModelsDependencies['storage']> = {},
   engineOverrides: Partial<ModelsDependencies['engine']> = {},
+  savedId: string | null = null,
 ) {
+  const fakeSelected = createFakeSelected(savedId);
   const onDisk = new Set<string>();
   const calls = { unload: 0, loaded: [] as string[], stale: 0 };
   const deps: ModelsDependencies = {
     catalog: [a, b],
+    selectedModel: fakeSelected.selected,
     storage: {
       isDownloaded: async (m) => onDisk.has(m.id),
       download: async (m, onProgress) => {
@@ -49,7 +67,7 @@ function setup(
       ...engineOverrides,
     },
   };
-  return { store: createModelsStore(deps), onDisk, calls };
+  return { store: createModelsStore(deps), onDisk, calls, savedId: fakeSelected.value };
 }
 
 const appError = (code: string) => new AppError({ code, message: 'm', userMessage: 'u' });
@@ -71,6 +89,28 @@ describe('models store', () => {
 
       expect(calls.stale).toBe(1);
       expect(store.getState().downloaded).toEqual({ a: false, b: true });
+    });
+
+    it('loads the model chosen last time when it is still on disk', async () => {
+      const { store, onDisk, calls } = setup({}, {}, 'b');
+      onDisk.add('b');
+
+      await store.getState().initialize();
+
+      expect(calls.loaded).toEqual(['b']);
+      expect(store.getState().loadedId).toBe('b');
+    });
+
+    it.each([
+      ['was deleted from the phone', 'b', false],
+      ['is no longer in the catalog', 'gone', true],
+    ])('loads nothing when the remembered model %s', async (_name, savedId, onDiskB) => {
+      const { store, onDisk, calls } = setup({}, {}, savedId);
+      if (onDiskB) onDisk.add('b');
+
+      await store.getState().initialize();
+
+      expect(calls.loaded).toEqual([]);
     });
   });
 
@@ -152,6 +192,15 @@ describe('models store', () => {
       expect(store.getState()).toMatchObject({ loadedId: 'a', loadMs: 1234, loadingId: null });
     });
 
+    it('remembers the chosen model', async () => {
+      const { store, savedId } = setup();
+      await store.getState().download(a);
+
+      await store.getState().select(a);
+
+      expect(savedId()).toBe('a');
+    });
+
     it('does not load a model that is not downloaded', async () => {
       const { store, calls } = setup();
 
@@ -189,6 +238,16 @@ describe('models store', () => {
       expect(calls.unload).toBe(1);
       expect(onDisk.has('a')).toBe(false);
       expect(store.getState()).toMatchObject({ loadedId: null, downloaded: { a: false } });
+    });
+
+    it('forgets the remembered model when it is removed', async () => {
+      const { store, savedId } = setup();
+      await store.getState().download(a);
+      await store.getState().select(a);
+
+      await store.getState().remove(a);
+
+      expect(savedId()).toBeNull();
     });
 
     it('does not touch the engine when removing a model that is not loaded', async () => {

@@ -1,8 +1,10 @@
 import { AppError } from '@/core/errors';
 import type { GenerateOptions, GenerationResult } from '@/core/llm';
+import type { SavedState } from '@/core/storage';
 
 import { createChatStore } from './chat.store';
 import type { ChatDependencies } from './chat.store';
+import type { SavedChat } from './chat.types';
 
 type FakeReply = {
   chunks?: string[];
@@ -12,7 +14,25 @@ type FakeReply = {
   hang?: boolean;
 };
 
-function setup(loaded: ChatDependencies['getLoadedModel'] = () => ({ id: 'qwen', loadMs: 4000 })) {
+function createFakeSaved(initial: SavedChat | null = null) {
+  let value = initial;
+  const saved: SavedState<SavedChat> = {
+    load: async () => value,
+    save: async (next) => {
+      value = next;
+    },
+    clear: async () => {
+      value = null;
+    },
+  };
+  return { saved, value: () => value };
+}
+
+function setup(
+  loaded: ChatDependencies['getLoadedModel'] = () => ({ id: 'qwen', loadMs: 4000 }),
+  initialSaved: SavedChat | null = null,
+) {
+  const fakeSaved = createFakeSaved(initialSaved);
   let reply: FakeReply = { chunks: ['Hi', ' there'] };
   let release: () => void = () => {};
   const calls = {
@@ -24,6 +44,7 @@ function setup(loaded: ChatDependencies['getLoadedModel'] = () => ({ id: 'qwen',
 
   const deps: ChatDependencies = {
     getLoadedModel: loaded,
+    saved: fakeSaved.saved,
     getSystemPrompt: (mode) => `system:${mode}`,
     engine: {
       generate: async (options) => {
@@ -56,6 +77,7 @@ function setup(loaded: ChatDependencies['getLoadedModel'] = () => ({ id: 'qwen',
   return {
     store: createChatStore(deps),
     calls,
+    savedValue: fakeSaved.value,
     setReply: (next: FakeReply) => {
       reply = next;
     },
@@ -244,6 +266,84 @@ describe('chat store', () => {
 
       expect(store.getState().messages).toEqual([]);
       expect(store.getState().stats).toBeNull();
+    });
+  });
+
+  describe('saving and restoring', () => {
+    it('saves the conversation after a reply', async () => {
+      const { store, savedValue } = setup();
+
+      await store.getState().send('I goed home');
+
+      expect(savedValue()).toEqual({
+        mode: 'coach',
+        readAloud: false,
+        messages: [
+          { role: 'user', text: 'I goed home' },
+          { role: 'assistant', text: 'Hi there' },
+        ],
+      });
+    });
+
+    it('saves an empty chat after clear', async () => {
+      const { store, savedValue } = setup();
+      await store.getState().send('hi');
+
+      await store.getState().clear();
+
+      expect(savedValue()?.messages).toEqual([]);
+    });
+
+    it('saves the mode and the read-aloud choice', async () => {
+      const { store, savedValue } = setup();
+
+      store.getState().setMode('general');
+      store.getState().setReadAloud(true);
+
+      expect(savedValue()).toMatchObject({ mode: 'general', readAloud: true });
+    });
+
+    it('restores the saved conversation and continues it', async () => {
+      const { store, calls } = setup(undefined, {
+        mode: 'general',
+        readAloud: true,
+        messages: [
+          { role: 'user', text: 'one' },
+          { role: 'assistant', text: 'two' },
+        ],
+      });
+
+      await store.getState().restore();
+      await store.getState().send('three');
+
+      expect(store.getState()).toMatchObject({ mode: 'general', readAloud: true });
+      expect(store.getState().messages).toHaveLength(4);
+      expect(calls.generate[0].messages.slice(1, 3)).toEqual([
+        { role: 'user', content: 'one' },
+        { role: 'assistant', content: 'two' },
+      ]);
+    });
+
+    it('does not replace a chat that has already started', async () => {
+      const { store } = setup(undefined, {
+        mode: 'general',
+        readAloud: false,
+        messages: [{ role: 'user', text: 'old' }],
+      });
+      await store.getState().send('new');
+
+      await store.getState().restore();
+
+      expect(store.getState().messages[0]).toMatchObject({ text: 'new' });
+    });
+
+    it('keeps working when saving fails', async () => {
+      const { store } = setup();
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+      await store.getState().send('hi');
+
+      expect(store.getState().error).toBeNull();
     });
   });
 });

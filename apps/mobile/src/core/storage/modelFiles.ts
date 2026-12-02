@@ -14,7 +14,7 @@ import {
 } from 'expo-file-system/legacy';
 
 import { unavailableError } from './storage.errors';
-import type { LogFile, ModelFiles } from './storage.types';
+import type { LogFile, ModelFiles, StateFile } from './storage.types';
 
 /**
  * The only file that imports expo-file-system. Kept thin on purpose: all decisions live in
@@ -81,5 +81,16 @@ export function createLogFile(): LogFile {
     append: (text) => writeAsStringAsync(uri, text, { append: true }),
     read: async () => ((await getInfoAsync(uri)).exists ? readAsStringAsync(uri) : ''),
     clear: () => deleteAsync(uri, { idempotent: true }),
+  };
+}
+
+/** Same wrapper rule: a named text file in the app's document directory. */
+export function createStateFile(fileName: string): StateFile {
+  if (!documentDirectory) throw unavailableError();
+  const uri = `${documentDirectory}${fileName}`;
+
+  return {
+    read: async () => ((await getInfoAsync(uri)).exists ? readAsStringAsync(uri) : ''),
+    write: (text) => writeAsStringAsync(uri, text),
   };
 }

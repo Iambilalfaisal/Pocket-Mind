@@ -51,22 +51,29 @@ export function createModelFiles(): ModelFiles {
         }),
       ),
 
-    startDownload: (url, toUri, onBytesWritten) => {
+    startDownload: (url, toUri, onBytesWritten, resumeData) => {
       // A foreground session: the default background session crashed the app on the first
-      // device test. The cost is that a download ends if the app is backgrounded.
+      // device test. The cost is that a download cannot run while the app is backgrounded,
+      // so downloadTask.ts pauses it there and continues it from `resumeData`.
       const resumable = createDownloadResumable(
         url,
         toUri,
         { sessionType: FileSystemSessionType.FOREGROUND },
         ({ totalBytesWritten }) => onBytesWritten(totalBytesWritten),
+        resumeData,
       );
+      let pauseRequested = false;
       return {
-        finished: resumable
-          .downloadAsync()
-          .then((result) =>
-            result ? { kind: 'completed', httpStatus: result.status } : { kind: 'cancelled' },
-          ),
+        // The native side answers a paused or cancelled download with no result.
+        finished: resumable.downloadAsync().then((result) => {
+          if (result) return { kind: 'completed', httpStatus: result.status };
+          return { kind: pauseRequested ? 'paused' : 'cancelled' };
+        }),
         cancel: () => resumable.cancelAsync(),
+        pause: async () => {
+          pauseRequested = true;
+          return (await resumable.pauseAsync()).resumeData ?? null;
+        },
       };
     },
   };

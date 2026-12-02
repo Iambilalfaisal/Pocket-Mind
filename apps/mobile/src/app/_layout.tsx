@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { usePersistentLogs } from '@/features/diagnostics';
-import { useModelsBootstrap } from '@/features/models';
+import { useModelsBootstrap, usePauseDownloadInBackground } from '@/features/models';
 import { strings } from '@/i18n';
 import { Button, Screen, fontSize, minTouchSize, spacing, useTheme } from '@/ui';
 
@@ -45,6 +45,7 @@ export default function RootLayout() {
   const { colors, isDark } = useTheme();
   usePersistentLogs();
   useModelsBootstrap();
+  usePauseDownloadInBackground();
 
   return (
     <>

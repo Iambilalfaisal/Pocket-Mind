@@ -89,3 +89,9 @@ Versions chosen, surprises, measurements.
 - Read the expo-file-system iOS source: a paused foreground download (`cancelByProducingResumeData`) resolves the first `downloadAsync()` with no result, and `createDownloadResumable(..., resumeData)` continues it through an HTTP range request. Progress then counts from the earlier bytes, so the bar does not jump back.
 - Chosen: pause on any non-active app state, resume on active, all in memory. Resume data is not saved across an app restart (a killed app still restarts a download from zero), and there is still no real background session (it crashed; see the earlier section).
 - Unverified until a device build: whether iOS lets the pause finish before suspending, and whether Hugging Face honours the range request. The expected device result is a progress bar that continues after a screen lock; the fallback is the old behaviour (a failed download, start again).
+
+## UI rework: foundation (feat/ui-foundation)
+- Design constraint: the native freeze rules out reanimated, SVG, gradient, icon-font and haptics libraries, so the new look uses core `Animated`, stacked translucent circles for glow and icons drawn from views.
+- `expo-router`'s `Tabs` export is deprecated; use `expo-router/js-tabs`. The tab bar is styled through `screenOptions` (rounded top corners) rather than a custom `tabBar`, because its custom-bar props are internal and version specific.
+- The React lint rules reject `useRef(new Animated.Value()).current` during render; use `useState(() => new Animated.Value())`.
+- Unverified until a device build: how the tab bar, glow and animations look and perform on the iPhone 14 Pro.

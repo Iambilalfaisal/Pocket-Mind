@@ -3,7 +3,7 @@ export const en = {
     name: 'PocketMind',
   },
   nav: {
-    chat: 'Chat',
+    coach: 'Coach',
     models: 'Models',
     diagnostics: 'Diagnostics',
   },

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { spacing } from '../theme/tokens';
+import { AuroraBackground } from './AuroraBackground';
 import { useTheme } from '../theme/useTheme';
 
 type ScreenProps = {
@@ -11,14 +12,15 @@ type ScreenProps = {
   flush?: boolean;
 };
 
-/** Themed full-screen container that stays clear of notches and the home indicator. */
+/** Themed full-screen container with the aurora backdrop; stays clear of the notch. The tab bar handles the bottom. */
 export function Screen({ children, flush = false }: ScreenProps) {
   const { colors } = useTheme();
   return (
     <SafeAreaView
-      edges={['left', 'right', 'bottom']}
+      edges={['top', 'left', 'right']}
       style={[styles.root, { backgroundColor: colors.background }]}
     >
+      <AuroraBackground />
       <View style={[styles.content, flush ? null : styles.padded]}>{children}</View>
     </SafeAreaView>
   );

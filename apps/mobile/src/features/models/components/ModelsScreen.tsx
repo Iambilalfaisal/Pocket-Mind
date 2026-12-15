@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { modelCatalog } from '@/core/models';
 import { strings } from '@/i18n';
-import { Button, ErrorBanner, Screen, fontSize, spacing, useTheme } from '@/ui';
+import { Button, ErrorBanner, Screen, ScreenHeader, fontSize, spacing, useTheme } from '@/ui';
 
 import { useModelsStore } from '../hooks/useModelsStore';
 import { getModelStatus } from '../modelStatus';
@@ -17,6 +17,7 @@ export function ModelsScreen() {
 
   return (
     <Screen flush>
+      <ScreenHeader title={strings.nav.models} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.intro, { color: colors.textMuted }]}>{t.intro}</Text>
         <Text style={[styles.intro, { color: colors.textMuted }]}>{t.keepAppOpen}</Text>

@@ -6,7 +6,17 @@ import { OfflineBadge } from '@/features/connectivity';
 import { useModelsStore } from '@/features/models';
 import { strings } from '@/i18n';
 import type { ChatMode } from '@/prompts';
-import { Button, ErrorBanner, Screen, fontSize, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  ErrorBanner,
+  Orb,
+  SCREEN_HEADER_HEIGHT,
+  Screen,
+  ScreenHeader,
+  fontSize,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 import { useChatStore } from '../hooks/useChatStore';
 import { useRestoreChat } from '../hooks/useRestoreChat';
@@ -20,8 +30,6 @@ const modes: { mode: ChatMode; label: string }[] = [
   { mode: 'coach', label: t.modeCoach },
   { mode: 'general', label: t.modeGeneral },
 ];
-/** Height of the navigation header below the status bar. */
-const HEADER_BODY_HEIGHT = 44;
 
 export function ChatScreen() {
   const { colors } = useTheme();
@@ -34,13 +42,13 @@ export function ChatScreen() {
 
   return (
     <Screen flush>
+      <ScreenHeader title={strings.nav.coach} right={<OfflineBadge />} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={insets.top + HEADER_BODY_HEIGHT}
+        keyboardVerticalOffset={insets.top + SCREEN_HEADER_HEIGHT}
       >
         <View style={styles.toolbar}>
-          <OfflineBadge />
           <View style={styles.modes}>
             {modes.map(({ mode, label }) => (
               <Button
@@ -94,6 +102,7 @@ export function ChatScreen() {
           />
         ) : (
           <View style={styles.noModel}>
+            <Orb state="off" />
             <Text style={[styles.title, { color: colors.text }]}>{t.noModelTitle}</Text>
             <Text style={[styles.label, { color: colors.textMuted }]}>{t.noModelBody}</Text>
             <Button label={t.openModels} onPress={() => router.push('/models')} />
@@ -118,7 +127,13 @@ const styles = StyleSheet.create({
   modes: { flexDirection: 'row', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   banner: { paddingHorizontal: spacing.md, gap: spacing.sm },
-  noModel: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
+  noModel: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
   title: { fontSize: fontSize.title, fontWeight: '600' },
   label: { fontSize: fontSize.body },
 });

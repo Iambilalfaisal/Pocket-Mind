@@ -2,6 +2,11 @@
 
 Layers point one way: `app/` → `features/` → `core/`, `ui/`, `prompts/`, `i18n/`.
 
+## Look and navigation
+- `app/_layout.tsx` sets the navigation theme from `ui/theme/tokens.ts` (the "Aurora" palette: ink background, cyan primary, violet secondary; dark unless the phone is set to light) and renders a header-less stack. `app/(tabs)/_layout.tsx` is the bottom tab bar (`expo-router/js-tabs`, plain JS) with `TabIcon`s drawn from views.
+- Each tab screen draws its own `ScreenHeader` inside `Screen`, which adds the `AuroraBackground` glow and the top safe area; the tab bar owns the bottom.
+- All animation uses React Native's built-in `Animated` with the native driver (no reanimated: it is not in the native set). `ui/motion/` holds the helpers; every looping or entering animation checks `useReducedMotion()`.
+
 This file gets the layer diagram and three flows traced file by file (send a message, download a model, load a model) as the code for each lands (Phases 2–3).
 
 ## Flow: download a model (Phase 2a; the Models screen that calls it comes in Phase 3)

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 
 import { fontSize, minTouchSize, radius, spacing } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
@@ -23,6 +24,9 @@ export function Button({
   selected,
 }: ButtonProps) {
   const { colors } = useTheme();
+  const [scale] = useState(() => new Animated.Value(1));
+  const pressTo = (toValue: number) =>
+    Animated.spring(scale, { toValue, friction: 7, tension: 220, useNativeDriver: true }).start();
   const palette = {
     primary: { background: colors.primary, text: colors.primaryText, border: colors.primary },
     secondary: { background: 'transparent', text: colors.text, border: colors.border },
@@ -31,21 +35,34 @@ export function Button({
 
   return (
     <Pressable
+      onPressIn={() => pressTo(0.96)}
+      onPressOut={() => pressTo(1)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          backgroundColor: palette.background,
-          borderColor: palette.border,
-          opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
-        },
-      ]}
     >
-      <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
+      <Animated.View
+        style={[
+          styles.base,
+          {
+            backgroundColor: palette.background,
+            borderColor: palette.border,
+            opacity: disabled ? 0.4 : 1,
+            transform: [{ scale }],
+          },
+          variant === 'primary' &&
+            !disabled && {
+              shadowColor: colors.primary,
+              shadowOpacity: 0.5,
+              shadowRadius: 12,
+              shadowOffset: { width: 0, height: 2 },
+            },
+        ]}
+      >
+        <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
+      </Animated.View>
     </Pressable>
   );
 }

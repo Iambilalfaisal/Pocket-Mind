@@ -2,34 +2,47 @@ import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { strings } from '@/i18n';
-import { fontSize, radius, spacing, useTheme } from '@/ui';
+import { FadeInView, TypingDots, fontSize, radius, spacing, useTheme } from '@/ui';
 
 import type { ChatItem } from '../chat.types';
 
-const STREAMING_PLACEHOLDER = '…';
+type MessageBubbleProps = {
+  item: ChatItem;
+  /** Slide in when it appears; false for older messages that scroll back into view. */
+  animate: boolean;
+};
 
-type MessageBubbleProps = { item: ChatItem };
-
-function MessageBubbleView({ item }: MessageBubbleProps) {
+function MessageBubbleView({ item, animate }: MessageBubbleProps) {
   const { colors } = useTheme();
   const isUser = item.role === 'user';
-  const text = item.text === '' && item.streaming ? STREAMING_PLACEHOLDER : item.text;
+  const isThinking = item.text === '' && item.streaming;
   const speaker = isUser ? strings.chat.you : strings.chat.coach;
 
   return (
-    <View
-      accessible
-      accessibilityLabel={strings.chat.a11y.message(speaker, text)}
-      style={[
-        styles.bubble,
-        isUser ? styles.user : styles.assistant,
-        { backgroundColor: isUser ? colors.primary : colors.surface, borderColor: colors.border },
-      ]}
-    >
-      <Text style={[styles.text, { color: isUser ? colors.primaryText : colors.text }]} selectable>
-        {text}
-      </Text>
-    </View>
+    <FadeInView animate={animate} style={isUser ? styles.userSide : styles.assistantSide}>
+      <View
+        accessible
+        accessibilityLabel={strings.chat.a11y.message(speaker, isThinking ? '' : item.text)}
+        style={[
+          styles.bubble,
+          isUser
+            ? [styles.user, { backgroundColor: colors.secondary, shadowColor: colors.secondary }]
+            : [
+                styles.assistant,
+                { backgroundColor: colors.surfaceRaised, borderColor: colors.border },
+              ],
+        ]}
+      >
+        {!isUser && <View style={[styles.accent, { backgroundColor: colors.primary }]} />}
+        {isThinking ? (
+          <TypingDots />
+        ) : (
+          <Text style={[styles.text, { color: isUser ? '#FFFFFF' : colors.text }]} selectable>
+            {item.text}
+          </Text>
+        )}
+      </View>
+    </FadeInView>
   );
 }
 
@@ -37,15 +50,22 @@ function MessageBubbleView({ item }: MessageBubbleProps) {
 export const MessageBubble = memo(MessageBubbleView);
 
 const styles = StyleSheet.create({
+  userSide: { alignSelf: 'flex-end', maxWidth: '85%' },
+  assistantSide: { alignSelf: 'flex-start', maxWidth: '85%' },
   bubble: {
-    maxWidth: '85%',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     marginVertical: spacing.xs,
+    overflow: 'hidden',
   },
-  user: { alignSelf: 'flex-end' },
-  assistant: { alignSelf: 'flex-start' },
-  text: { fontSize: fontSize.body },
+  user: {
+    borderBottomRightRadius: spacing.xs,
+    shadowOpacity: 0.45,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  assistant: { borderWidth: 1, borderBottomLeftRadius: spacing.xs, paddingLeft: spacing.lg + 3 },
+  accent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3 },
+  text: { fontSize: fontSize.body, lineHeight: 23 },
 });

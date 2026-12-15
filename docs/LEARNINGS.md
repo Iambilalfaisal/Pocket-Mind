@@ -95,3 +95,9 @@ Versions chosen, surprises, measurements.
 - `expo-router`'s `Tabs` export is deprecated; use `expo-router/js-tabs`. The tab bar is styled through `screenOptions` (rounded top corners) rather than a custom `tabBar`, because its custom-bar props are internal and version specific.
 - The React lint rules reject `useRef(new Animated.Value()).current` during render; use `useState(() => new Animated.Value())`.
 - Unverified until a device build: how the tab bar, glow and animations look and perform on the iPhone 14 Pro.
+
+## UI rework: Coach tab (feat/ui-chat)
+- Mode switch is a `SegmentedControl` (a spring-driven thumb measured with `onLayout`, native driver); the empty state shows the `Orb`, which pulses while a reply is generating.
+- Only the newest two messages animate in: FlatList re-mounts rows that scroll back into view, and animating those would replay old messages.
+- Dark `secondary` changed to `#7C4DFF` so white text on user bubbles keeps about 4.8:1 contrast.
+- Unverified until a device build: scroll and typing performance with the glow shadows on the iPhone 14 Pro.

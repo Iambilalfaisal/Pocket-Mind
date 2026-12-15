@@ -55,7 +55,7 @@ The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/
 | 2 | `features/chat/chat.store.ts` `send()` | Adds the user message and an empty streaming assistant message; builds `[system prompt (prompts/), history, new message]`. Ignored while a reply is running. |
 | 3 | `core/llm/engineManager.ts` `generate()` | Trims history to the context window, streams tokens with thinking text removed (see the load/generate flow above). |
 | 4 | `features/chat/batchUpdates.ts` | Streamed text reaches the screen at most every 50 ms, always the latest text. |
-| 5 | `features/chat/components/MessageBubble.tsx` | Memoised, so only the streaming bubble re-renders. |
+| 5 | `features/chat/components/MessageBubble.tsx` | Memoised, so only the streaming bubble re-renders. Shows `TypingDots` until the first word arrives; only the newest two messages slide in (`MessageList.tsx`). |
 | 6 | `features/chat/chat.store.ts` | On finish: stores the final text and `GenerationStats` (`core/metrics`) for the stats line; if "Read replies aloud" is on and the user did not press Stop, calls `core/speech`. |
 | 7 | `features/chat/hooks/useStopOnBackground.ts` | Stops generation and speech when the app leaves the foreground. |
 | 8 | `features/chat/chat.store.ts` `persist()` | After every finished turn, mode or read-aloud change and clear, saves the conversation to `chat.json` through `core/storage/savedState.ts`. `restore()` (called by `hooks/useRestoreChat.ts`) loads it when the chat screen first opens; `savedChat.ts` rejects anything malformed. |

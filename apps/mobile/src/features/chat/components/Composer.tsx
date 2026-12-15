@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { strings } from '@/i18n';
-import { Button, fontSize, minTouchSize, radius, spacing, useTheme } from '@/ui';
+import { fontSize, minTouchSize, radius, spacing, usePressScale, useTheme } from '@/ui';
 
 type ComposerProps = {
   isGenerating: boolean;
@@ -12,9 +12,56 @@ type ComposerProps = {
   onStop: () => void;
 };
 
+/** Round send / stop button that springs when pressed. */
+function RoundButton({
+  glyph,
+  label,
+  onPress,
+  tone,
+  disabled = false,
+}: {
+  glyph: string;
+  label: string;
+  onPress: () => void;
+  tone: 'primary' | 'danger';
+  disabled?: boolean;
+}) {
+  const { colors } = useTheme();
+  const { scale, handlers } = usePressScale(0.9);
+  const background = disabled ? colors.surfaceRaised : colors[tone];
+  const color = disabled ? colors.textMuted : colors.primaryText;
+
+  return (
+    <Pressable
+      {...handlers}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+    >
+      <Animated.View
+        style={[
+          styles.round,
+          { backgroundColor: background, transform: [{ scale }] },
+          !disabled && {
+            shadowColor: colors[tone],
+            shadowOpacity: 0.65,
+            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 0 },
+          },
+        ]}
+      >
+        <Text style={[styles.glyph, { color }]}>{glyph}</Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 export function Composer({ isGenerating, disabled, onSend, onStop }: ComposerProps) {
   const { colors } = useTheme();
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
   const canSend = !disabled && text.trim() !== '';
 
   const send = () => {
@@ -23,24 +70,45 @@ export function Composer({ isGenerating, disabled, onSend, onStop }: ComposerPro
   };
 
   return (
-    <View style={[styles.row, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
-      <TextInput
-        accessibilityLabel={strings.chat.inputLabel}
-        placeholder={strings.chat.inputPlaceholder}
-        placeholderTextColor={colors.textMuted}
-        value={text}
-        onChangeText={setText}
-        editable={!disabled}
-        multiline
+    <View style={styles.row}>
+      <View
         style={[
-          styles.input,
-          { color: colors.text, borderColor: colors.border, backgroundColor: colors.background },
+          styles.field,
+          {
+            backgroundColor: colors.surfaceRaised,
+            borderColor: focused ? colors.primary : colors.border,
+          },
+          focused && {
+            shadowColor: colors.primary,
+            shadowOpacity: 0.4,
+            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 0 },
+          },
         ]}
-      />
+      >
+        <TextInput
+          accessibilityLabel={strings.chat.inputLabel}
+          placeholder={strings.chat.inputPlaceholder}
+          placeholderTextColor={colors.textMuted}
+          value={text}
+          onChangeText={setText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          editable={!disabled}
+          multiline
+          style={[styles.input, { color: colors.text }]}
+        />
+      </View>
       {isGenerating ? (
-        <Button label={strings.chat.stop} variant="danger" onPress={onStop} />
+        <RoundButton glyph="■" label={strings.chat.stop} tone="danger" onPress={onStop} />
       ) : (
-        <Button label={strings.chat.send} onPress={send} disabled={!canSend} />
+        <RoundButton
+          glyph="↑"
+          label={strings.chat.send}
+          tone="primary"
+          onPress={send}
+          disabled={!canSend}
+        />
       )}
     </View>
   );
@@ -51,17 +119,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: spacing.sm,
-    padding: spacing.md,
-    borderTopWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  field: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    minHeight: minTouchSize,
+    justifyContent: 'center',
   },
   input: {
-    flex: 1,
-    minHeight: minTouchSize,
     maxHeight: 120,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     fontSize: fontSize.body,
   },
+  round: {
+    width: minTouchSize,
+    height: minTouchSize,
+    borderRadius: minTouchSize / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glyph: { fontSize: 22, fontWeight: '800' },
 });

@@ -28,7 +28,7 @@ export const darkColors: ThemeColors = {
   border: '#1F2B47',
   primary: '#22D3EE',
   primaryText: '#03121A',
-  secondary: '#8B5CF6',
+  secondary: '#7C4DFF',
   danger: '#FB7185',
   dangerSurface: '#2A1220',
   success: '#34D399',

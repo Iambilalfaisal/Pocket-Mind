@@ -13,6 +13,7 @@ import {
   SCREEN_HEADER_HEIGHT,
   Screen,
   ScreenHeader,
+  SegmentedControl,
   fontSize,
   spacing,
   useTheme,
@@ -26,9 +27,9 @@ import { MessageList } from './MessageList';
 import { StatsBar } from './StatsBar';
 
 const t = strings.chat;
-const modes: { mode: ChatMode; label: string }[] = [
-  { mode: 'coach', label: t.modeCoach },
-  { mode: 'general', label: t.modeGeneral },
+const modes: { value: ChatMode; label: string; accessibilityLabel: string }[] = [
+  { value: 'coach', label: t.modeCoach, accessibilityLabel: t.a11y.mode(t.modeCoach) },
+  { value: 'general', label: t.modeGeneral, accessibilityLabel: t.a11y.mode(t.modeGeneral) },
 ];
 
 export function ChatScreen() {
@@ -49,35 +50,31 @@ export function ChatScreen() {
         keyboardVerticalOffset={insets.top + SCREEN_HEADER_HEIGHT}
       >
         <View style={styles.toolbar}>
-          <View style={styles.modes}>
-            {modes.map(({ mode, label }) => (
-              <Button
-                key={mode}
-                label={label}
-                accessibilityLabel={t.a11y.mode(label)}
-                variant={chat.mode === mode ? 'primary' : 'secondary'}
-                selected={chat.mode === mode}
-                disabled={chat.isGenerating}
-                onPress={() => chat.setMode(mode)}
+          <SegmentedControl
+            options={modes}
+            value={chat.mode}
+            disabled={chat.isGenerating}
+            onChange={chat.setMode}
+          />
+          <View style={[styles.row, styles.spread]}>
+            <View style={styles.row}>
+              <Switch
+                accessibilityLabel={t.readAloud}
+                value={chat.readAloud}
+                onValueChange={chat.setReadAloud}
+                trackColor={{ true: colors.primary }}
               />
-            ))}
+              <Text style={[styles.small, { color: colors.textMuted }]}>{t.readAloud}</Text>
+            </View>
+            {chat.messages.length > 0 && (
+              <Button
+                label={t.newChat}
+                variant="secondary"
+                onPress={() => void chat.clear()}
+                disabled={chat.isGenerating}
+              />
+            )}
           </View>
-          <View style={styles.row}>
-            <Text style={[styles.label, { color: colors.text }]}>{t.readAloud}</Text>
-            <Switch
-              accessibilityLabel={t.readAloud}
-              value={chat.readAloud}
-              onValueChange={chat.setReadAloud}
-            />
-          </View>
-          {chat.messages.length > 0 && (
-            <Button
-              label={t.newChat}
-              variant="secondary"
-              onPress={() => void chat.clear()}
-              disabled={chat.isGenerating}
-            />
-          )}
         </View>
 
         {chat.error && (
@@ -99,6 +96,7 @@ export function ChatScreen() {
           <MessageList
             messages={chat.messages}
             emptyText={chat.mode === 'coach' ? t.emptyCoach : t.emptyGeneral}
+            orbState={chat.isGenerating ? 'thinking' : 'idle'}
           />
         ) : (
           <View style={styles.noModel}>
@@ -124,8 +122,9 @@ export function ChatScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   toolbar: { padding: spacing.md, gap: spacing.sm },
-  modes: { flexDirection: 'row', gap: spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  spread: { justifyContent: 'space-between' },
+  small: { fontSize: fontSize.small },
   banner: { paddingHorizontal: spacing.md, gap: spacing.sm },
   noModel: {
     flex: 1,

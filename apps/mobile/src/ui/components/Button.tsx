@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 
+import { usePressScale } from '../motion/usePressScale';
 import { fontSize, minTouchSize, radius, spacing } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
 
@@ -24,9 +24,7 @@ export function Button({
   selected,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const [scale] = useState(() => new Animated.Value(1));
-  const pressTo = (toValue: number) =>
-    Animated.spring(scale, { toValue, friction: 7, tension: 220, useNativeDriver: true }).start();
+  const { scale, handlers } = usePressScale();
   const palette = {
     primary: { background: colors.primary, text: colors.primaryText, border: colors.primary },
     secondary: { background: 'transparent', text: colors.text, border: colors.border },
@@ -35,8 +33,7 @@ export function Button({
 
   return (
     <Pressable
-      onPressIn={() => pressTo(0.96)}
-      onPressOut={() => pressTo(1)}
+      {...handlers}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled, selected }}

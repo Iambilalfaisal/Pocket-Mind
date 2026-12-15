@@ -72,10 +72,11 @@ Each native dependency change needs a new cloud build and re-sideload. The nativ
 ```
 src/
   app/                      Routes only (expo-router). One file per screen; renders a feature screen, nothing else.
-    _layout.tsx             Root: error boundary, theme, safe area
-    index.tsx               -> features/chat
-    models.tsx              -> features/models
-    diagnostics.tsx         -> features/diagnostics
+    _layout.tsx             Root: error boundary, navigation theme, app-start hooks
+    (tabs)/_layout.tsx      The three bottom tabs: Coach, Models, Diagnostics
+    (tabs)/index.tsx        -> features/chat
+    (tabs)/models.tsx       -> features/models
+    (tabs)/diagnostics.tsx  -> features/diagnostics
   features/                 What the user sees and does. Every feature has the SAME shape:
     chat/
       components/           ChatScreen.tsx, MessageList.tsx, MessageBubble.tsx, Composer.tsx, StatsBar.tsx
@@ -108,7 +109,7 @@ src/
     errors/                 AppError.ts — base class with code, userMessage, cause
     config/                 appConfig.ts — n_ctx, limits, feature flags
   prompts/                  coach.v1.ts, general.v1.ts, index.ts
-  ui/                       theme/ (tokens, light/dark) and components/ (Screen, Button, Badge, ProgressBar)
+  ui/                       theme/ (Aurora tokens, dark-first), motion/ (animation helpers, Reduce Motion), components/ (Screen, ScreenHeader, Button, Badge, ProgressBar, Orb, TabIcon, FadeInView, AuroraBackground)
   i18n/                     en.ts — every user-facing string
 ```
 

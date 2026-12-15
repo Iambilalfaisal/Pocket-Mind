@@ -1,7 +1,7 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { strings } from '@/i18n';
-import { Button, ErrorBanner, Screen, fontSize, spacing, useTheme } from '@/ui';
+import { Button, ErrorBanner, Screen, ScreenHeader, fontSize, spacing, useTheme } from '@/ui';
 
 import { useDiagnostics } from '../hooks/useDiagnostics';
 import { formatLogEntry } from '../diagnosticsReport';
@@ -25,6 +25,7 @@ export function DiagnosticsScreen() {
 
   return (
     <Screen flush>
+      <ScreenHeader title={strings.nav.diagnostics} />
       <View style={styles.header}>
         {rows.map(([label, value]) => (
           <Text key={label} style={[styles.row, { color: colors.text }]} selectable>

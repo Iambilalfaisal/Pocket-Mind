@@ -1,8 +1,9 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { modelCatalog } from '@/core/models';
 import { strings } from '@/i18n';
-import { Button, ErrorBanner, Screen, ScreenHeader, fontSize, spacing, useTheme } from '@/ui';
+import { Button, ErrorBanner, Orb, Screen, ScreenHeader, fontSize, spacing, useTheme } from '@/ui';
+import type { OrbState } from '@/ui';
 
 import { useModelsStore } from '../hooks/useModelsStore';
 import { getModelStatus } from '../modelStatus';
@@ -14,13 +15,20 @@ export function ModelsScreen() {
   const { colors } = useTheme();
   const state = useModelsStore();
   const busy = state.downloadingId !== null || state.loadingId !== null;
+  const orbState: OrbState =
+    state.loadingId !== null ? 'thinking' : state.loadedId !== null ? 'idle' : 'off';
 
   return (
     <Screen flush>
       <ScreenHeader title={strings.nav.models} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.intro, { color: colors.textMuted }]}>{t.intro}</Text>
-        <Text style={[styles.intro, { color: colors.textMuted }]}>{t.keepAppOpen}</Text>
+        <View style={styles.hero}>
+          <Orb state={orbState} size={84} />
+          <View style={styles.heroText}>
+            <Text style={[styles.intro, { color: colors.text }]}>{t.intro}</Text>
+            <Text style={[styles.hint, { color: colors.textMuted }]}>{t.keepAppOpen}</Text>
+          </View>
+        </View>
 
         {state.error && (
           <>
@@ -37,10 +45,11 @@ export function ModelsScreen() {
           </>
         )}
 
-        {modelCatalog.map((model) => (
+        {modelCatalog.map((model, index) => (
           <ModelRow
             key={model.id}
             model={model}
+            index={index}
             status={getModelStatus(model.id, state)}
             progress={state.downloadProgress}
             busy={busy}
@@ -57,5 +66,8 @@ export function ModelsScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
-  intro: { fontSize: fontSize.body },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  heroText: { flex: 1, gap: spacing.xs },
+  intro: { fontSize: fontSize.body, fontWeight: '600' },
+  hint: { fontSize: fontSize.small },
 });

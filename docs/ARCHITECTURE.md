@@ -39,7 +39,7 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | Step | File | What happens |
 |---|---|---|
 | 1 | `app/_layout.tsx` | Calls `useModelsBootstrap()` once: deletes stale `.part` files and checks which catalog models are fully on disk. |
-| 2 | `features/models/components/ModelsScreen.tsx` | Lists `modelCatalog`; each row shows a status from `modelStatus.ts` (not downloaded / downloading / downloaded / loading / ready). |
+| 2 | `features/models/components/ModelsScreen.tsx` | Lists `modelCatalog`, one `ModelRow` card per model (cards appear one after another); each row shows a status from `modelStatus.ts` (not downloaded / downloading / downloaded / loading / ready). The ready card's border breathes; the download bar (`ui/components/ProgressBar.tsx`) glides to each value and carries a sweeping light. |
 | 3 | `features/models/models.store.ts` `download()` | Calls `core/storage` (see the download flow above); progress updates only when the whole percent changes. Errors show as a banner with the error code. |
 | 4 | `features/models/models.store.ts` `select()` | Calls `core/llm` `loadModel` (see the load flow above) and stores `loadedId` and `loadMs`. The chat screen reads these through `features/models`. The chosen id is saved to `selected-model.json`. |
 | 5 | `features/models/models.store.ts` `remove()` | Unloads the model first if it is the loaded one, then deletes the file (and forgets the saved choice). |

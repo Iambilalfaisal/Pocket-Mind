@@ -101,3 +101,7 @@ Versions chosen, surprises, measurements.
 - Only the newest two messages animate in: FlatList re-mounts rows that scroll back into view, and animating those would replay old messages.
 - Dark `secondary` changed to `#7C4DFF` so white text on user bubbles keeps about 4.8:1 contrast.
 - Unverified until a device build: scroll and typing performance with the glow shadows on the iPhone 14 Pro.
+
+## UI rework: Models tab (feat/ui-models)
+- The progress fill animates `width` (JS driver, at most about 100 updates per download) because the native driver cannot animate layout; the sweeping light and the ready-card glow use the native driver.
+- Unverified until a device build: how the shimmer and the breathing border look and perform on the iPhone 14 Pro.

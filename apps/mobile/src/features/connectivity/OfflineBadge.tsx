@@ -8,7 +8,7 @@ export function OfflineBadge() {
   const status = useOnlineStatus();
   if (status === 'unknown') return null;
   return status === 'offline' ? (
-    <Badge label={strings.connectivity.offline} tone="success" />
+    <Badge label={strings.connectivity.offline} tone="success" dot />
   ) : (
     <Badge label={strings.connectivity.online} />
   );

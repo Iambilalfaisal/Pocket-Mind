@@ -105,3 +105,7 @@ Versions chosen, surprises, measurements.
 ## UI rework: Models tab (feat/ui-models)
 - The progress fill animates `width` (JS driver, at most about 100 updates per download) because the native driver cannot animate layout; the sweeping light and the ready-card glow use the native driver.
 - Unverified until a device build: how the shimmer and the breathing border look and perform on the iPhone 14 Pro.
+
+## UI rework: Diagnostics and polish (feat/ui-diagnostics)
+- Diagnostics now shows the app info as a card, the previous session in a violet-edged card, and log lines as a monospace list with a coloured edge per level (error coral, warning violet). `ErrorBanner` fades in with a coral edge and a monospace code.
+- Unverified until a device build: the whole new look on the iPhone 14 Pro (tab bar, glow shadows, animation smoothness, keyboard offset on the Coach tab).

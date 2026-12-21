@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { fontSize, radius, spacing } from '../theme/tokens';
+import { fontSize, monoFont, radius, spacing } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
+import { FadeInView } from './FadeInView';
 
 type ErrorBannerProps = {
   /** Friendly text for the user. */
@@ -14,17 +15,31 @@ type ErrorBannerProps = {
 export function ErrorBanner({ message, code, codeLabel }: ErrorBannerProps) {
   const { colors } = useTheme();
   return (
-    <View accessibilityRole="alert" style={[styles.box, { backgroundColor: colors.dangerSurface }]}>
-      <Text style={[styles.message, { color: colors.danger }]}>{message}</Text>
-      <Text style={[styles.code, { color: colors.textMuted }]}>
-        {codeLabel}: {code}
-      </Text>
-    </View>
+    <FadeInView>
+      <View
+        accessibilityRole="alert"
+        style={[styles.box, { backgroundColor: colors.dangerSurface, borderColor: colors.danger }]}
+      >
+        <View style={[styles.accent, { backgroundColor: colors.danger }]} />
+        <Text style={[styles.message, { color: colors.danger }]}>{message}</Text>
+        <Text style={[styles.code, { color: colors.textMuted }]}>
+          {codeLabel}: {code}
+        </Text>
+      </View>
+    </FadeInView>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { borderRadius: radius.md, padding: spacing.md, gap: spacing.xs },
-  message: { fontSize: fontSize.body },
-  code: { fontSize: fontSize.small },
+  box: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    padding: spacing.md,
+    paddingLeft: spacing.lg,
+    gap: spacing.xs,
+    overflow: 'hidden',
+  },
+  accent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
+  message: { fontSize: fontSize.body, fontWeight: '600' },
+  code: { fontSize: fontSize.small, fontFamily: monoFont },
 });

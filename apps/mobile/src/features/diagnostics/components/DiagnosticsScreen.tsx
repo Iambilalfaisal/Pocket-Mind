@@ -1,12 +1,24 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { strings } from '@/i18n';
-import { Button, ErrorBanner, Screen, ScreenHeader, fontSize, spacing, useTheme } from '@/ui';
+import {
+  Button,
+  ErrorBanner,
+  FadeInView,
+  Screen,
+  ScreenHeader,
+  fontSize,
+  monoFont,
+  radius,
+  spacing,
+  useTheme,
+} from '@/ui';
 
 import { useDiagnostics } from '../hooks/useDiagnostics';
 import { formatLogEntry } from '../diagnosticsReport';
 
 const t = strings.diagnostics;
+const PREVIOUS_SESSION_LINES = 15;
 
 export function DiagnosticsScreen() {
   const { colors } = useTheme();
@@ -22,17 +34,24 @@ export function DiagnosticsScreen() {
     [t.selectedModel, info.selectedModel ?? t.none],
     [t.runtime, info.runtime],
   ];
+  const card = { backgroundColor: colors.surface, borderColor: colors.border };
 
   return (
     <Screen flush>
       <ScreenHeader title={strings.nav.diagnostics} />
       <View style={styles.header}>
-        {rows.map(([label, value]) => (
-          <Text key={label} style={[styles.row, { color: colors.text }]} selectable>
-            <Text style={{ color: colors.textMuted }}>{label}: </Text>
-            {value}
-          </Text>
-        ))}
+        <FadeInView>
+          <View style={[styles.card, card]}>
+            {rows.map(([label, value]) => (
+              <View key={label} style={styles.infoRow}>
+                <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
+                <Text style={[styles.value, { color: colors.text }]} selectable>
+                  {value}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </FadeInView>
         {error && (
           <>
             <ErrorBanner
@@ -49,14 +68,16 @@ export function DiagnosticsScreen() {
           <Button label={t.clear} variant="danger" onPress={clear} />
         </View>
         {previousSessionLog.trim() !== '' && (
-          <>
-            <Text style={[styles.row, { color: colors.text }]}>{t.previousSession}</Text>
+          <View style={[styles.card, card, { borderColor: colors.secondary }]}>
+            <Text style={[styles.label, { color: colors.secondary }]}>{t.previousSession}</Text>
             <Text style={[styles.log, { color: colors.textMuted }]} selectable>
-              {previousSessionLog.trimEnd().split('\n').slice(-15).join('\n')}
+              {previousSessionLog.trimEnd().split('\n').slice(-PREVIOUS_SESSION_LINES).join('\n')}
             </Text>
-          </>
+          </View>
         )}
-        <Text style={[styles.row, { color: colors.textMuted }]}>{t.logCount(entries.length)}</Text>
+        <Text style={[styles.label, { color: colors.textMuted }]}>
+          {t.logCount(entries.length)}
+        </Text>
       </View>
 
       <FlatList
@@ -65,7 +86,19 @@ export function DiagnosticsScreen() {
         contentContainerStyle={styles.logs}
         renderItem={({ item }) => (
           <Text
-            style={[styles.log, { color: item.level === 'error' ? colors.danger : colors.text }]}
+            style={[
+              styles.log,
+              styles.entry,
+              {
+                color: item.level === 'error' ? colors.danger : colors.text,
+                borderLeftColor:
+                  item.level === 'error'
+                    ? colors.danger
+                    : item.level === 'warn'
+                      ? colors.secondary
+                      : colors.border,
+              },
+            ]}
             selectable
           >
             {formatLogEntry(item)}
@@ -78,9 +111,13 @@ export function DiagnosticsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { padding: spacing.lg, gap: spacing.sm },
-  row: { fontSize: fontSize.small },
+  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
+  card: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
+  label: { fontSize: fontSize.small, fontWeight: '600' },
+  value: { fontSize: fontSize.small, fontFamily: monoFont, flexShrink: 1, textAlign: 'right' },
   actions: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   logs: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.xs },
-  log: { fontSize: 12, fontFamily: 'Menlo' },
+  log: { fontSize: 12, fontFamily: monoFont },
+  entry: { borderLeftWidth: 2, paddingLeft: spacing.sm },
 });

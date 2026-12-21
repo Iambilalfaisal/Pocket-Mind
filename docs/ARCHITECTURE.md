@@ -43,7 +43,7 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | 3 | `features/models/models.store.ts` `download()` | Calls `core/storage` (see the download flow above); progress updates only when the whole percent changes. Errors show as a banner with the error code. |
 | 4 | `features/models/models.store.ts` `select()` | Calls `core/llm` `loadModel` (see the load flow above) and stores `loadedId` and `loadMs`. The chat screen reads these through `features/models`. The chosen id is saved to `selected-model.json`. |
 | 5 | `features/models/models.store.ts` `remove()` | Unloads the model first if it is the loaded one, then deletes the file (and forgets the saved choice). |
-| 6 | `features/models/models.store.ts` `initialize()` | At launch, after checking the disk, loads the model saved in `selected-model.json` if it is still in the catalog and fully downloaded. |
+| 6 | `features/models/models.store.ts` `initialize()` | At launch, after checking the disk, loads the model saved in `selected-model.json` if it is still in the catalog and fully downloaded. It writes `autoload-guard.json` first and clears it after the load; if the guard is still there at the next launch, that load killed the app, so the load is skipped once and the user is told (`MODELS_AUTOLOAD_INTERRUPTED`). |
 
 The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/useModelsStore.ts` wires the real storage and engine. Only one download or load runs at a time; buttons are disabled meanwhile.
 

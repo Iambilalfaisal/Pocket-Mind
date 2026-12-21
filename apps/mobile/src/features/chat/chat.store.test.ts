@@ -346,4 +346,28 @@ describe('chat store', () => {
       expect(store.getState().error).toBeNull();
     });
   });
+
+  describe('reportLowMemory', () => {
+    it('stops a running reply and explains why', async () => {
+      const { store, setReply, calls } = setup();
+      setReply({ chunks: ['Hi'], hang: true });
+      const sending = store.getState().send('hello');
+      await flush();
+
+      await store.getState().reportLowMemory();
+      await sending;
+
+      expect(calls.stops).toBe(1);
+      expect(store.getState().error).toMatchObject({ code: 'CHAT_LOW_MEMORY' });
+    });
+
+    it('does nothing when no reply is running', async () => {
+      const { store, calls } = setup();
+
+      await store.getState().reportLowMemory();
+
+      expect(calls.stops).toBe(0);
+      expect(store.getState().error).toBeNull();
+    });
+  });
 });

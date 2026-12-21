@@ -33,6 +33,8 @@ export type ChatState = {
   send: (text: string) => Promise<void>;
   /** Ends the current reply early (and any speech); the partial reply is kept. */
   stop: () => Promise<void>;
+  /** The OS warned about low memory: ends a running reply and says why. Does nothing when idle. */
+  reportLowMemory: () => Promise<void>;
   clear: () => Promise<void>;
   dismissError: () => void;
 };

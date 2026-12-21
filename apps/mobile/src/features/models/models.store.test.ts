@@ -38,13 +38,16 @@ function setup(
   overrides: Partial<ModelsDependencies['storage']> = {},
   engineOverrides: Partial<ModelsDependencies['engine']> = {},
   savedId: string | null = null,
+  guardId: string | null = null,
 ) {
   const fakeSelected = createFakeSelected(savedId);
+  const fakeGuard = createFakeSelected(guardId);
   const onDisk = new Set<string>();
   const calls = { unload: 0, loaded: [] as string[], stale: 0 };
   const deps: ModelsDependencies = {
     catalog: [a, b],
     selectedModel: fakeSelected.selected,
+    autoLoadGuard: fakeGuard.selected,
     storage: {
       isDownloaded: async (m) => onDisk.has(m.id),
       download: async (m, onProgress) => {
@@ -67,7 +70,13 @@ function setup(
       ...engineOverrides,
     },
   };
-  return { store: createModelsStore(deps), onDisk, calls, savedId: fakeSelected.value };
+  return {
+    store: createModelsStore(deps),
+    onDisk,
+    calls,
+    savedId: fakeSelected.value,
+    guardId: fakeGuard.value,
+  };
 }
 
 const appError = (code: string) => new AppError({ code, message: 'm', userMessage: 'u' });
@@ -99,6 +108,60 @@ describe('models store', () => {
 
       expect(calls.loaded).toEqual(['b']);
       expect(store.getState().loadedId).toBe('b');
+    });
+
+    it('clears the load guard once the remembered model has loaded', async () => {
+      const { store, onDisk, guardId } = setup({}, {}, 'b');
+      onDisk.add('b');
+
+      await store.getState().initialize();
+
+      expect(guardId()).toBeNull();
+    });
+
+    it('sets the guard while the remembered model loads', async () => {
+      let seenDuringLoad: string | null = null;
+      const ref: { guardId: () => string | null } = { guardId: () => null };
+      const made = setup(
+        {},
+        {
+          loadModel: async () => {
+            seenDuringLoad = ref.guardId();
+            return 1;
+          },
+        },
+        'b',
+      );
+      ref.guardId = made.guardId;
+      made.onDisk.add('b');
+
+      await made.store.getState().initialize();
+
+      expect(seenDuringLoad).toBe('b');
+    });
+
+    it('skips the automatic load and explains when the previous one never finished', async () => {
+      const { store, onDisk, calls, guardId } = setup({}, {}, 'b', 'b');
+      onDisk.add('b');
+
+      await store.getState().initialize();
+
+      expect(calls.loaded).toEqual([]);
+      expect(store.getState().error).toMatchObject({ code: 'MODELS_AUTOLOAD_INTERRUPTED' });
+      expect(guardId()).toBeNull();
+    });
+
+    it('loads the model again at the following launch after skipping once', async () => {
+      const first = setup({}, {}, 'b', 'b');
+      first.onDisk.add('b');
+      await first.store.getState().initialize();
+      expect(first.guardId()).toBeNull();
+
+      const second = setup({}, {}, 'b', first.guardId());
+      second.onDisk.add('b');
+      await second.store.getState().initialize();
+
+      expect(second.calls.loaded).toEqual(['b']);
     });
 
     it.each([

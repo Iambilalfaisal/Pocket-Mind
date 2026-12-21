@@ -9,7 +9,7 @@ import type { SavedState } from '@/core/storage';
 import type { ChatMode } from '@/prompts';
 
 import { createBatcher } from './batchUpdates';
-import { unexpectedError } from './chat.errors';
+import { lowMemoryError, unexpectedError } from './chat.errors';
 import type { ChatItem, ChatState, SavedChat } from './chat.types';
 
 const log = createLogger('features/chat');
@@ -181,6 +181,13 @@ export function createChatStore({
       },
 
       stop,
+
+      reportLowMemory: async () => {
+        if (!get().isGenerating) return;
+        log.warn('low memory warning during a reply, stopping it');
+        await stop();
+        set({ error: lowMemoryError() });
+      },
 
       clear: async () => {
         await stop();

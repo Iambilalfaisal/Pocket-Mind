@@ -21,6 +21,8 @@ Maps each symptom to the folder or file to open.
 | Reply shows reasoning text | `core/llm/thinkStripper.ts` and the `enable_thinking: false` option in `llamaRnEngine.ts` |
 | `SPEECH_TTS_FAILED` | `core/speech/expoSpeechTts.ts`: the OS reported a speech error; usually no English voice installed (Settings > Accessibility > Spoken Content) |
 | Coach ignores a rule (length, "Small fix:", question) | `prompts/coach.v1.ts`; bump the version when changing wording |
+| `MODELS_AUTOLOAD_INTERRUPTED` | `features/models/models.store.ts` `initialize()`: the app closed while the remembered model was loading at launch (guard file `autoload-guard.json` was still set), so that launch skipped the load. Usually memory: use a smaller model. The next launch loads normally |
+| `CHAT_LOW_MEMORY` | `features/chat/hooks/useStopOnMemoryWarning.ts`: iOS sent a memory warning during a reply and it was stopped. Close other apps or use a smaller model |
 | `MODELS_UNEXPECTED` | `features/models/models.store.ts`: an error that did not come from core/ (check the log line before it) |
 | White screen / crash on a screen | `app/_layout.tsx` `ErrorBoundary`; the error is also in the log |
 | `CHAT_UNEXPECTED` | `features/chat/chat.store.ts`: an error that did not come from core/ (check the log line before it) |

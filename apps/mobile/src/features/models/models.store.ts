@@ -6,7 +6,7 @@ import { createLogger } from '@/core/logging';
 import type { ModelCatalogEntry } from '@/core/models';
 import type { ModelStorage, SavedState } from '@/core/storage';
 
-import { unexpectedError } from './models.errors';
+import { autoLoadInterruptedError, unexpectedError } from './models.errors';
 import type { ModelsState } from './models.types';
 
 const log = createLogger('features/models');
@@ -25,12 +25,20 @@ export type ModelsDependencies = {
   catalog: readonly ModelCatalogEntry[];
   /** Id of the model the user last chose; it loads again at the next launch. */
   selectedModel: SavedState<string>;
+  /** Holds the model id while it loads at launch; still set at the next launch means that load killed the app. */
+  autoLoadGuard: SavedState<string>;
 };
 
 const asAppError = (error: unknown): AppError =>
   error instanceof AppError ? error : unexpectedError(error);
 
-export function createModelsStore({ storage, engine, catalog, selectedModel }: ModelsDependencies) {
+export function createModelsStore({
+  storage,
+  engine,
+  catalog,
+  selectedModel,
+  autoLoadGuard,
+}: ModelsDependencies) {
   return create<ModelsState>()((set, get) => {
     const isBusy = () => get().downloadingId !== null || get().loadingId !== null;
 
@@ -62,7 +70,19 @@ export function createModelsStore({ storage, engine, catalog, selectedModel }: M
           set({ downloaded: Object.fromEntries(catalog.map((model, i) => [model.id, flags[i]])) });
           const savedId = await selectedModel.load();
           const saved = catalog.find((model) => model.id === savedId);
-          if (saved && get().downloaded[saved.id]) await get().select(saved);
+          if (saved && get().downloaded[saved.id]) {
+            if ((await autoLoadGuard.load()) !== null) {
+              log.warn('skipping the automatic load: the previous one never finished', {
+                modelId: saved.id,
+              });
+              await remember(autoLoadGuard.clear());
+              set({ error: autoLoadInterruptedError() });
+            } else {
+              await remember(autoLoadGuard.save(saved.id));
+              await get().select(saved);
+              await remember(autoLoadGuard.clear());
+            }
+          }
         } catch (error) {
           fail(error);
         }

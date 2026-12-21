@@ -8,6 +8,13 @@ export const modelStorage = createModelStorage(createModelFiles());
 /** The app-wide session log file, so logs survive a crash. */
 export const logFile = createLogFile();
 
+/** Set while the remembered model loads at launch, so a load that kills the app is not retried forever. */
+export const autoLoadGuardState = createSavedState(
+  createStateFile('autoload-guard.json'),
+  'autoload-guard',
+  (raw) => (typeof raw === 'string' ? raw : null),
+);
+
 /** The model the user last chose, so it loads again at the next launch. */
 export const selectedModelState = createSavedState(
   createStateFile('selected-model.json'),

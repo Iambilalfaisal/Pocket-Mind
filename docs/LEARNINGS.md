@@ -109,3 +109,8 @@ Versions chosen, surprises, measurements.
 ## UI rework: Diagnostics and polish (feat/ui-diagnostics)
 - Diagnostics now shows the app info as a card, the previous session in a violet-edged card, and log lines as a monospace list with a coloured edge per level (error coral, warning violet). `ErrorBanner` fades in with a coral edge and a monospace code.
 - Unverified until a device build: the whole new look on the iPhone 14 Pro (tab bar, glow shadows, animation smoothness, keyboard offset on the Coach tab).
+
+## Hardening (feat/hardening)
+- Remembering the model (earlier PR) created a possible crash loop: a model load that gets the app killed (out of memory) would run again at every launch. The guard file breaks the loop after one failed launch.
+- iOS sends `AppState` `memoryWarning` before it kills an app; a running reply is now stopped on it with `CHAT_LOW_MEMORY`. The model stays loaded: unloading it would make every warning cost a full reload, and a warning does not always mean a kill.
+- Unverified until a device test: neither path has been triggered on a phone (a real out-of-memory kill and a memory warning are hard to provoke on purpose).

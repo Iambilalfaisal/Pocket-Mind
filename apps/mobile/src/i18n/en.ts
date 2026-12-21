@@ -14,6 +14,10 @@ export const en = {
     dismiss: 'OK',
     codeLabel: 'Error code',
     unexpected: 'Something unexpected happened. Please try again.',
+    autoLoadInterrupted:
+      'PocketMind closed while loading your model last time, so it was not loaded again. Your phone may be low on memory: pick the model on this screen to try again, or use a smaller one.',
+    lowMemory:
+      'Your phone is low on memory, so the reply was stopped. Close other apps and try again.',
   },
   connectivity: {
     offline: 'No internet — running on this phone',

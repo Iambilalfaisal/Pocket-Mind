@@ -22,6 +22,7 @@ import {
 import { useChatStore } from '../hooks/useChatStore';
 import { useRestoreChat } from '../hooks/useRestoreChat';
 import { useStopOnBackground } from '../hooks/useStopOnBackground';
+import { useStopOnMemoryWarning } from '../hooks/useStopOnMemoryWarning';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
 import { StatsBar } from './StatsBar';
@@ -40,6 +41,7 @@ export function ChatScreen() {
   const hasModel = useModelsStore((state) => state.loadedId !== null);
   useRestoreChat();
   useStopOnBackground();
+  useStopOnMemoryWarning();
 
   return (
     <Screen flush>

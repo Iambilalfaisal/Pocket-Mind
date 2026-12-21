@@ -39,7 +39,7 @@ This file gets the layer diagram and three flows traced file by file (send a mes
 | Step | File | What happens |
 |---|---|---|
 | 1 | `app/_layout.tsx` | Calls `useModelsBootstrap()` once: deletes stale `.part` files and checks which catalog models are fully on disk. |
-| 2 | `features/models/components/ModelsScreen.tsx` | Lists `modelCatalog`; each row shows a status from `modelStatus.ts` (not downloaded / downloading / downloaded / loading / ready). |
+| 2 | `features/models/components/ModelsScreen.tsx` | Lists `modelCatalog`, one `ModelRow` card per model (cards appear one after another); each row shows a status from `modelStatus.ts` (not downloaded / downloading / downloaded / loading / ready). The ready card's border breathes; the download bar (`ui/components/ProgressBar.tsx`) glides to each value and carries a sweeping light. |
 | 3 | `features/models/models.store.ts` `download()` | Calls `core/storage` (see the download flow above); progress updates only when the whole percent changes. Errors show as a banner with the error code. |
 | 4 | `features/models/models.store.ts` `select()` | Calls `core/llm` `loadModel` (see the load flow above) and stores `loadedId` and `loadMs`. The chat screen reads these through `features/models`. The chosen id is saved to `selected-model.json`. |
 | 5 | `features/models/models.store.ts` `remove()` | Unloads the model first if it is the loaded one, then deletes the file (and forgets the saved choice). |
@@ -55,7 +55,7 @@ The store is built by `createModelsStore(deps)` so tests can pass fakes; `hooks/
 | 2 | `features/chat/chat.store.ts` `send()` | Adds the user message and an empty streaming assistant message; builds `[system prompt (prompts/), history, new message]`. Ignored while a reply is running. |
 | 3 | `core/llm/engineManager.ts` `generate()` | Trims history to the context window, streams tokens with thinking text removed (see the load/generate flow above). |
 | 4 | `features/chat/batchUpdates.ts` | Streamed text reaches the screen at most every 50 ms, always the latest text. |
-| 5 | `features/chat/components/MessageBubble.tsx` | Memoised, so only the streaming bubble re-renders. |
+| 5 | `features/chat/components/MessageBubble.tsx` | Memoised, so only the streaming bubble re-renders. Shows `TypingDots` until the first word arrives; only the newest two messages slide in (`MessageList.tsx`). |
 | 6 | `features/chat/chat.store.ts` | On finish: stores the final text and `GenerationStats` (`core/metrics`) for the stats line; if "Read replies aloud" is on and the user did not press Stop, calls `core/speech`. |
 | 7 | `features/chat/hooks/useStopOnBackground.ts` | Stops generation and speech when the app leaves the foreground. |
 | 8 | `features/chat/chat.store.ts` `persist()` | After every finished turn, mode or read-aloud change and clear, saves the conversation to `chat.json` through `core/storage/savedState.ts`. `restore()` (called by `hooks/useRestoreChat.ts`) loads it when the chat screen first opens; `savedChat.ts` rejects anything malformed. |

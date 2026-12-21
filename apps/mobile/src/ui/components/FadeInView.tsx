@@ -10,14 +10,17 @@ type FadeInViewProps = {
   children: ReactNode;
   /** Wait this long before starting, e.g. `staggerDelay(index)` for list items. */
   delayMs?: number;
+  /** Set false to show the content at once, e.g. for items that were already on screen. */
+  animate?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
 const RISE_PX = 14;
 
 /** Fades in and rises a little when it first appears. */
-export function FadeInView({ children, delayMs = 0, style }: FadeInViewProps) {
-  const reduced = useReducedMotion();
+export function FadeInView({ children, delayMs = 0, animate = true, style }: FadeInViewProps) {
+  const reducedMotion = useReducedMotion();
+  const reduced = reducedMotion || !animate;
   const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
 
   useEffect(() => {

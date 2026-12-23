@@ -6,7 +6,7 @@ const enableEntitlements = process.env.SIDELOAD !== '1';
 const config: ExpoConfig = {
   name: 'PocketMind',
   slug: 'pocketmind',
-  version: '0.1.0',
+  version: '0.2.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'pocketmind',
